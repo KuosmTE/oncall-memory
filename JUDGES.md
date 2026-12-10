@@ -17,7 +17,8 @@ time: 2 minutes to install, 5 minutes to see everything.
 ## 2. See the panel
 
 Open any Jira issue that has history — resolved issues in the same project, with assignees and
-comments — and look for **On-Call Memory** in the right-hand column, under the fields.
+comments — then **View app actions** → **On-Call Memory**. The panel opens above Activity; it is a
+menu item in the new issue view, not a right-hand-column section.
 
 If your site is brand new and has no history, create a project with sample data first (Projects →
 Create project → the "Mobile Dev" style sample): the app answers from *your* project's past, so a site
