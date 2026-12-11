@@ -47,7 +47,7 @@ function peopleRow(p) {
   });
   if (p.lastResolved) line.append(document.createTextNode(` · last resolved ${p.lastResolved}`));
 
-  return h("div", { class: "row" }, h("span", { class: "name" }, p.person), line);
+  return h("div", { class: "row" }, h("span", { class: "name" }, p.person), " ", line);
 }
 
 function fixRow(f) {
@@ -59,6 +59,7 @@ function fixRow(f) {
     "div",
     { class: "row" },
     issueLink(f.key),
+    " ",
     h("span", { class: "what" }, f.summary),
     h("span", { class: "why" }, detail || `${f.assignee || "no assignee recorded"}${f.resolvedAt ? ` · resolved ${f.resolvedAt}` : ""}`)
   );
@@ -93,7 +94,7 @@ function render(data) {
   app.append(
     h("div", { class: `verdict ${data.verdict.startsWith("No receipts") ? "empty" : ""}` },
       h("span", { class: "vtext" }, data.verdict),
-      data.confidence ? h("span", { class: "conf" }, data.confidence) : null)
+      data.confidence ? h("span", { class: "conf" }, ` · ${data.confidence}`) : null)
   );
 
   if (data.people?.length) {

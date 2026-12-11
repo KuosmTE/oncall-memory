@@ -6102,7 +6102,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
       if (i < evidence.length - 1) line.append(document.createTextNode(" \xB7 "));
     });
     if (p.lastResolved) line.append(document.createTextNode(` \xB7 last resolved ${p.lastResolved}`));
-    return h("div", { class: "row" }, h("span", { class: "name" }, p.person), line);
+    return h("div", { class: "row" }, h("span", { class: "name" }, p.person), " ", line);
   }
   function fixRow(f) {
     const detail = [
@@ -6113,6 +6113,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
       "div",
       { class: "row" },
       issueLink(f.key),
+      " ",
       h("span", { class: "what" }, f.summary),
       h("span", { class: "why" }, detail || `${f.assignee || "no assignee recorded"}${f.resolvedAt ? ` \xB7 resolved ${f.resolvedAt}` : ""}`)
     );
@@ -6142,7 +6143,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
         "div",
         { class: `verdict ${data.verdict.startsWith("No receipts") ? "empty" : ""}` },
         h("span", { class: "vtext" }, data.verdict),
-        data.confidence ? h("span", { class: "conf" }, data.confidence) : null
+        data.confidence ? h("span", { class: "conf" }, ` \xB7 ${data.confidence}`) : null
       )
     );
     if (data.people?.length) {
