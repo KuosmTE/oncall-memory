@@ -45,7 +45,7 @@ function isPerson(user) {
 async function judge(query, items) {
   if (!items.length) return items;
   try {
-    const res = await chat({ model: JUDGE_MODEL, messages: judgeMessages(query, items) });
+    const res = await chat({ model: JUDGE_MODEL, messages: judgeMessages(query, items), temperature: 0 });
     const text = contentText(res?.choices?.[0]?.message?.content);
     const verdicts = parseJudgement(text);
     if (!verdicts) {

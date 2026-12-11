@@ -70,6 +70,14 @@ test("the radar comment links every issue key it prints", async () => {
   }
 });
 
+test("the judge is asked at temperature 0, so the same card does not flip between runs", async () => {
+  const { buildCard } = await import("../src/handlers.js");
+  const llm = await import("./fixtures/llm.mjs");
+  await buildCard({ issueKey: "Q-1" });
+  assert.ok(llm.lastCall, "the judge must have been called");
+  assert.equal(llm.lastCall.temperature, 0);
+});
+
 test("buildCard says 'nothing to search on' instead of querying an empty ticket", async () => {
   const { buildCard } = await import("../src/handlers.js");
   const card = await buildCard({});
