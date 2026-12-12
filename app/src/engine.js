@@ -122,7 +122,15 @@ export function rankPeople(rows, limit = 3) {
       const id = `${e.kind}|${e.issueKey}`;
       if (p.seen.has(id)) continue;
       p.seen.add(id);
-      p.evidence.push({ kind: e.kind, issueKey: e.issueKey, date: e.date || null });
+      p.evidence.push({
+        kind: e.kind,
+        issueKey: e.issueKey,
+        date: e.date || null,
+        // The judge's confidence travels with the receipt: "Happened before" prints it on the
+        // matched row, so the same ticket must print the same number here. Dropping it in this
+        // rebuild is invisible in tests and only shows on screen as a bare key.
+        conf: Number.isFinite(e?.conf) ? e.conf : null,
+      });
       p.kinds.add(e.kind);
       p.issues.add(e.issueKey);
       if (e.kind === "resolved" && e.date && (!p.lastResolved || e.date > p.lastResolved)) {

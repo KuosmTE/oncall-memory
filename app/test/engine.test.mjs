@@ -148,6 +148,22 @@ test("receipts print their label, newest first", () => {
   assert.equal(KIND_LABEL.wrote, "wrote up", "the panel and the radar comment share one label table");
 });
 
+// The people rows are rebuilt event-by-event inside rankPeople, so every field the panel prints
+// has to be copied explicitly. conf was dropped here once: "Happened before" showed percentages
+// and "Ask these people" did not, for the very same ticket.
+test("the confidence survives the people rebuild, so both sections print the same number", () => {
+  const [p] = rankPeople([
+    { person: "Anna", evidence: [{ kind: "wrote", issueKey: "OPS-9", date: "2026-10-30", conf: 95 }] },
+  ]);
+  assert.equal(p.evidence[0].conf, 95);
+  assert.equal(receiptText(p.evidence[0]), "wrote up: OPS-9 (95%)");
+
+  // Absent conf stays null: no invented percentage on the fallback path.
+  const [q] = rankPeople([{ person: "Bo", evidence: [ev("resolved", "OPS-2")] }]);
+  assert.equal(q.evidence[0].conf, null);
+  assert.equal(receiptText(q.evidence[0]), "resolved: OPS-2");
+});
+
 // --- labels ---------------------------------------------------------------------
 test("confidence never reports high on a single weak hit", () => {
   assert.equal(confidence([]), "low");
