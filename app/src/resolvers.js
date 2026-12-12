@@ -29,6 +29,7 @@ export async function panelData(payload) {
         resolvedAt: i.resolvedAt ? i.resolvedAt.slice(0, 10) : null,
         fix: i.lastFix,
         why: i.why || null,
+        conf: Number.isFinite(i.conf) ? i.conf : null,
         matched: (i.matched || []).slice(0, 5).join(", "),
       })),
       people: card.people.map((p) => ({
@@ -38,6 +39,7 @@ export async function panelData(payload) {
           kind: e.kind,
           issueKey: e.issueKey,
           date: e.date ? e.date.slice(0, 10) : null,
+          conf: Number.isFinite(e.conf) ? e.conf : null,
         })),
         kinds: p.kinds,
         receipts: p.receipts, // plain keys, for callers that only want the links
