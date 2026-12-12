@@ -29,8 +29,8 @@ Rules I used, worth keeping if you rewrite any line:
 
 > Click one and you land on the ticket that proves it.
 >
-> Here's the assignee, and here's the comment that says what they actually did. That's the whole
-> claim. A name without a ticket is a guess, so the app doesn't print those.
+> Here's who it was assigned to, and here's the comment that says what was actually done. That's
+> the whole claim. A name without a ticket is a guess, so the app doesn't print those.
 
 ## 0:55: draft the ask
 

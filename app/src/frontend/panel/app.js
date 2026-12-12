@@ -6067,6 +6067,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     "the a an and or of for to in on with is was were be been it this that from at as by not no you your we our when then there here".split(" ")
   );
   var KIND_LABEL = { resolved: "resolved", diagnosed: "diagnosed", wrote: "wrote up" };
+  var CONF_NOTE = "Percentages are the judge's own confidence that two tickets share a failure mode and a component \u2014 an opinion, not a measured probability.";
 
   // src/frontend/panel/src/main.js
   var app = document.getElementById("app");
@@ -6165,6 +6166,9 @@ Please see https://iframe-resizer.com/upgrade for more details.
         data.fixes?.length ? data.fixes.map(fixRow) : [h("p", { class: "note" }, "Nothing to cite.")]
       )
     );
+    if (data.fixes?.some((f) => Number.isFinite(f.conf))) {
+      app.append(h("p", { class: "note" }, CONF_NOTE));
+    }
     if (data.note) app.append(h("p", { class: "note" }, data.note));
   }
   (0, import_bridge.invoke)("panelData").then(render).catch((e) => render({ ok: false, message: String(e?.message || e) }));

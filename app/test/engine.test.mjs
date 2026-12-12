@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyJudgement, askDraft, bestReceipt, busFactor, busFactorText, cardAsk, confidence, contentText, jqlTextClause, judgeMessages, KIND_LABEL, parseJudgement, rankCandidates, rankPeople, receiptText, receiptsText, resultNote, toJqlText, tokens, verdict } from "../src/engine.js";
+import { applyJudgement, askDraft, bestReceipt, busFactor, busFactorText, cardAsk, CONF_NOTE, confidence, contentText, jqlTextClause, judgeMessages, KIND_LABEL, parseJudgement, rankCandidates, rankPeople, receiptText, receiptsText, resultNote, toJqlText, tokens, verdict } from "../src/engine.js";
 
 // Fixtures mirror the real failure: many issues mention "timeout", three are the same bug.
 const candidates = [
@@ -246,6 +246,35 @@ test("judged-different items are dropped, unknown items keep their place", () =>
   assert.equal(applyJudgement(items, null), items);
 });
 
+test("the list is ordered by the number it prints, so the order cannot contradict the labels", () => {
+  // MOBL-122 in miniature: token rank put the weaker match first. The panel prints a percentage
+  // next to each row, so the row order has to agree with it or the reader sees "78%" above "95%".
+  const items = [
+    { key: "C-1", score: 0.9 },
+    { key: "C-2", score: 0.8 },
+    { key: "C-3", score: 0.7 },
+  ];
+  const kept = applyJudgement(items, [
+    { key: "C-1", same: true, why: "weaker", conf: 78 },
+    { key: "C-2", same: true, why: "strongest", conf: 95 },
+    { key: "C-3", same: true, why: "middle", conf: 85 },
+  ]);
+  assert.deepEqual(kept.map((i) => i.key), ["C-2", "C-3", "C-1"]);
+
+  // A judge that returns no confidence leaves the token order untouched (and an unjudged item
+  // keeps its place — "no verdict" is not "different").
+  const noConf = applyJudgement(items, [
+    { key: "C-1", same: true, why: "a" },
+    { key: "C-2", same: true, why: "b" },
+  ]);
+  assert.deepEqual(noConf.map((i) => i.key), ["C-1", "C-2", "C-3"]);
+});
+
+test("the percentage's meaning is stated once, in one place both front doors read", () => {
+  assert.match(CONF_NOTE, /opinion, not a measured probability/);
+  assert.match(CONF_NOTE, /confidence/, "it says whose number it is");
+});
+
 // Regression: the SDK returns content as ContentPart[], and JSON.stringify on it produced
 // escaped text that no parser could read — the judge silently fell back on every call.
 test("contentText reads both the string and the content-part shapes", () => {
@@ -393,6 +422,32 @@ test("a receipt carrying a fix beats a fresher one without it", () => {
     { person: "Cassi Owens", evidence: [ev("wrote", "A-2", "2026-10-09"), ev("wrote", "A-1", "2026-09-01")] },
   ]);
   assert.equal(bestReceipt(p, items).receiptKey, "A-1", "the fix is the message's most concrete clause");
+});
+
+test("among receipts that all carry a fix, the strongest match is the one cited", () => {
+  // MOBL-122 in miniature: the freshest receipt (B-2) is a weaker match than an older one (B-1).
+  // The panel ranks B-1 first, so the drafted ask must cite B-1 — otherwise the message tells the
+  // reader to look at a different ticket than the list right above it.
+  const items = [
+    { key: "B-1", lastFix: "rolled the release back", resolvedAt: "2026-11-04" },
+    { key: "B-2", lastFix: "restored the retry budget", resolvedAt: "2026-12-12" },
+  ];
+  const [p] = rankPeople([
+    {
+      person: "Teemu Kuosmanen",
+      evidence: [
+        { kind: "wrote", issueKey: "B-2", date: "2026-12-12", conf: 78 },
+        { kind: "wrote", issueKey: "B-1", date: "2026-11-04", conf: 95 },
+      ],
+    },
+  ]);
+  assert.equal(bestReceipt(p, items).receiptKey, "B-1");
+
+  // Without confidence (the fallback path) recency decides, as before.
+  const [q] = rankPeople([
+    { person: "Bo", evidence: [ev("wrote", "B-2", "2026-12-12"), ev("wrote", "B-1", "2026-11-04")] },
+  ]);
+  assert.equal(bestReceipt(q, items).receiptKey, "B-2");
 });
 
 test("two people jointly holding every receipt is not a single owner", () => {

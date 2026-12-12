@@ -38,6 +38,10 @@ FIX_COMMENTS = {
     "redis-para-1": "Pool exhaustion again: bumped maxTotal to 250 and gave the cache its own instance, so cart requests stop queueing behind checkout.",
     "redis-para-2": "The connection ceiling was the pool size. Raised it and added a saturation dashboard, so the web tier shows the queue before it times out.",
     "deploy-same-1": "Reverted 4.18.0 to 4.17.2. The payment service config was missing the retry budget; redeployed at 15:05 and the 5xx rate fell back to 0.2%.",
+    # deploy-para-3 is the demo's strongest match (95% on MOBL-122) AND the ticket the 0:40 beat
+    # clicks. It shipped without a comment, so the panel could cite the name but the receipt link
+    # opened an empty Activity feed — the one thing that beat exists to show.
+    "deploy-para-3": "Rolled the release back to the previous tag within minutes. Checkout submit was failing because the payment retry budget was missing from the release config; restored it and re-ran the failed checkouts.",
     "deploy-far-1": "Rolled the morning rebuild back to the previous tag; the payment retry budget was missing from its config, same as 4.18.0. Error rate back to baseline by lunch.",
     "deploy-far-2": "Found it in the release notes: the payment step lost its retry budget in the rollout. Restored the config and re-ran the failed orders.",
     "deploy-far-3": "The hotfix shipped without the payment retry budget. Reverted it and confirmed the confirmation page renders again.",

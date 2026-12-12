@@ -21,6 +21,7 @@ import {
   receiptsText,
   resultNote,
   toJqlText,
+  CONF_NOTE,
 } from "./engine.js";
 
 // Haiku: cheapest active Forge LLM tier — this is a yes/no with a one-line reason, not reasoning.
@@ -298,6 +299,10 @@ export function commentBody(card) {
       { type: "bulletList", content: bullets },
       ...(people.length ? [{ type: "paragraph", content: adfInline(people[0]) }] : []),
       ...(owner ? [{ type: "paragraph", content: adfInline(owner) }] : []),
+      // Same sentence as the panel prints, and only when there is a percentage above it.
+      ...(card.items.some((i) => Number.isFinite(i.conf))
+        ? [{ type: "paragraph", content: adfInline(CONF_NOTE) }]
+        : []),
       ...(ask ? [{ type: "paragraph", content: adfInline(ask) }] : []),
     ],
   };

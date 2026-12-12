@@ -234,6 +234,14 @@ export function parseJudgement(text) {
   }
 }
 
+/**
+ * The one sentence that says what the percentage is. Printed once, under the list, by every
+ * front door — the number is a model's self-report, and a reader who assumes "probability" is
+ * being misled by us, not by their own optimism.
+ */
+export const CONF_NOTE =
+  "Percentages are the judge's own confidence that two tickets share a failure mode and a component — an opinion, not a measured probability.";
+
 /** Annotate ranked items with the verdict; drop the ones the judge says are different. */
 export function applyJudgement(items, verdicts) {
   if (!verdicts || !verdicts.length) return items;
@@ -243,7 +251,10 @@ export function applyJudgement(items, verdicts) {
       const v = byKey.get(i.key);
       return v ? { ...i, same: v.same, why: v.why, conf: v.conf } : i;
     })
-    .filter((i) => i.same !== false);
+    .filter((i) => i.same !== false)
+    // Ordered by the number the panel prints, so the list cannot look unsorted against its own
+    // labels. Ties (and the no-confidence fallback path) keep token-rank order — sort is stable.
+    .sort((a, b) => (Number.isFinite(b.conf) ? b.conf : -1) - (Number.isFinite(a.conf) ? a.conf : -1));
 }
 
 /**
@@ -294,20 +305,23 @@ const KIND_PREFERENCE = { resolved: 0, wrote: 1, diagnosed: 2 };
 /**
  * Pick the receipt the draft cites, and the fix text that belongs to it. Both come from the
  * same card: the receipt from the person's evidence, the fix from the matched issue.
- * A receipt whose issue has a fix beats a fresher one without, because the message's most
- * concrete clause is the fix (DEMO beat 0:55).
+ * A receipt whose issue has a fix beats one without, because the message's most concrete clause
+ * is the fix (DEMO beat 0:55). Among equals, the strongest match wins — the message must cite the
+ * ticket the panel itself ranks first, or the two surfaces disagree about which one proves it.
  */
 export function bestReceipt(person, items) {
   const evidence = (person?.evidence || []).filter((e) => e?.issueKey);
   if (!evidence.length) return null;
   const byKey = new Map((items || []).filter((i) => i?.key).map((i) => [i.key, i]));
   const fixOf = (e) => byKey.get(e.issueKey)?.lastFix || null;
+  const confOf = (e) => (Number.isFinite(e?.conf) ? e.conf : -1);
   const [pick] = evidence
     .slice()
     .sort(
       (a, b) =>
-        (KIND_PREFERENCE[a.kind] ?? 9) - (KIND_PREFERENCE[b.kind] ?? 9) ||
         Number(!fixOf(a)) - Number(!fixOf(b)) ||
+        confOf(b) - confOf(a) ||
+        (KIND_PREFERENCE[a.kind] ?? 9) - (KIND_PREFERENCE[b.kind] ?? 9) ||
         byRecency(a, b)
     );
   const item = byKey.get(pick.issueKey);

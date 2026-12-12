@@ -1,6 +1,6 @@
 // Custom UI panel. Plain DOM, no framework: the resolver already shaped the data.
 import { invoke, router } from "@forge/bridge";
-import { KIND_LABEL } from "../../../engine.js";
+import { CONF_NOTE, KIND_LABEL } from "../../../engine.js";
 
 const app = document.getElementById("app");
 
@@ -117,6 +117,12 @@ function render(data) {
       data.fixes?.length ? data.fixes.map(fixRow) : [h("p", { class: "note" }, "Nothing to cite.")]
     )
   );
+
+  // What the number means, once, under the list it annotates. The panel prints `(95%)`; without
+  // this a reader fills in "95% chance this is the bug", which is not what the judge said.
+  if (data.fixes?.some((f) => Number.isFinite(f.conf))) {
+    app.append(h("p", { class: "note" }, CONF_NOTE));
+  }
 
   if (data.note) app.append(h("p", { class: "note" }, data.note));
 }
