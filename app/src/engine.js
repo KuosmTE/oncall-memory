@@ -75,10 +75,12 @@ export function rankCandidates(query, candidates, limit = 5) {
 export const EVIDENCE_KINDS = ["resolved", "diagnosed", "wrote"];
 export const KIND_LABEL = { resolved: "resolved", diagnosed: "diagnosed", wrote: "wrote up" };
 
-/** One receipt, as the panel and the radar comment both print it: "wrote up — OPS-12". */
+/** One receipt, as the panel and the radar comment both print it: "wrote up: OPS-12 (90%)". */
 export function receiptText(e) {
   const label = KIND_LABEL[e?.kind];
-  return label && e?.issueKey ? `${label} — ${e.issueKey}` : "";
+  if (!label || !e?.issueKey) return "";
+  const pct = Number.isFinite(e?.conf) ? ` (${e.conf}%)` : "";
+  return `${label}: ${e.issueKey}${pct}`;
 }
 
 /** All of a person's receipts on one line, newest first. */
@@ -178,7 +180,8 @@ export function judgeMessages(query, items) {
       role: "system",
       content:
         "You judge whether Jira issues describe the SAME underlying problem, not merely the same words. " +
-        'Reply with JSON only: {"verdicts":[{"key":"ABC-1","same":true,"why":"no more than 15 words"}]}. ' +
+        'Reply with JSON only: {"verdicts":[{"key":"ABC-1","same":true,"conf":85,"why":"no more than 15 words"}]}. ' +
+        "`conf` is your own confidence, 0-100, that it is the same failure mode on the same component. " +
         "Use same=true only when the failure mode AND the affected component match; a shared word like redis, " +
         "timeout or deploy is not enough. Judge every candidate given.",
     },
@@ -210,7 +213,14 @@ export function parseJudgement(text) {
     if (!Array.isArray(list)) return null;
     return list
       .filter((v) => v && typeof v.key === "string")
-      .map((v) => ({ key: v.key, same: v.same === true, why: String(v.why || "").slice(0, 160) }));
+      .map((v) => ({
+        key: v.key,
+        same: v.same === true,
+        why: String(v.why || "").slice(0, 160),
+        // The judge's own confidence, clamped. null when absent/unparsable — the panel then
+        // prints no percentage rather than inventing one.
+        conf: Number.isFinite(Number(v.conf)) ? Math.max(0, Math.min(100, Math.round(Number(v.conf)))) : null,
+      }));
   } catch {
     return null;
   }
@@ -223,7 +233,7 @@ export function applyJudgement(items, verdicts) {
   return items
     .map((i) => {
       const v = byKey.get(i.key);
-      return v ? { ...i, same: v.same, why: v.why } : i;
+      return v ? { ...i, same: v.same, why: v.why, conf: v.conf } : i;
     })
     .filter((i) => i.same !== false);
 }
@@ -318,7 +328,7 @@ export function askDraft({ key, summary, person, receiptKey, receiptDate, fix, r
   const quoted = fix ? String(fix).replace(/[.\s]+$/, "") : "";
   if (quoted) clause += `: "${quoted}"`;
   const about = summary ? `${key} ("${summary}")` : key;
-  return `Hi ${person} — ${about} looks like ${clause}. Could you take a look?`;
+  return `Hi ${person}: ${about} looks like ${clause}. Could you take a look?`;
 }
 
 /**

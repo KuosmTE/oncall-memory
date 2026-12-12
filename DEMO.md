@@ -45,7 +45,7 @@ Ordered so the cheapest failure comes first. The app side is already verified an
 (v4.6.0); everything below is a human or browser action.
 
 1. **5 min — preflight.** `node tools/demo-preflight.mjs` must print `6/6 PASS`. It checks the
-   badge, the draft, the empty state, the 27-incident corpus, that no eval batch is waiting, and
+   badge, the draft, the empty state, the 30-incident corpus, that no eval batch is waiting, and
    that both demo issues are still open. Red means fix it before the camera comes out.
 2. **10 min — the panel, in a browser.** Log into `one-atlas-boys.atlassian.net`, open MOBL-122,
    then **View app actions** → **On-Call Memory** (it is a menu item, not a sidebar section). Three
@@ -97,7 +97,7 @@ make the cut trivial and let one bad beat be redone without losing the rest.
 | Beat | File | Do exactly this | Must be on screen |
 |---|---|---|---|
 | 0:00 pain | `raw-P6-pain.mp4` | Jira search, JQL `project = MOBL AND status = Done ORDER BY created DESC` | 30 resolved tickets, 7 people, four near-identical families (disk full, expired token, checkout, bad deploy) and no name to ask |
-| 0:20 panel | `raw-P6-panel.mp4` | Open MOBL-122 → **View app actions** → **On-Call Memory** (the panel is a menu item in the new issue view, not a sidebar section) | Three names, each with `resolved` / `diagnosed` / `wrote up`, key and date — then the `Single owner: …` line |
+| 0:20 panel | `raw-P6-panel.mp4` | Open MOBL-122 → **View app actions** → **On-Call Memory** (the panel is a menu item in the new issue view, not a sidebar section) | Three names, each with `resolved: KEY (NN%)` receipts — the judge's own confidence per matched ticket — then the `Single owner: …` line |
 | 0:40 receipt | `raw-P6-receipt.mp4` | Click **MOBL-70** on the top person (not MOBL-74 — that one carries no comment) | The issue that proves it: its summary, assignee, and the fix comment |
 | 0:55 ask (after P6a) | `raw-P6-ask.mp4` | Back on MOBL-122, click **Draft the ask** under the top person | The message with the person, the query key, the receipt key and the fix, ready to send |
 | 1:10 radar | `raw-P6-radar.mp4` | Create → project MOBL → summary "Checkout failing again after this morning's build" → Create, then open the new issue and wait | The radar comment arriving with the previous fix, who to ask, and **the drafted message as its last line** (≤ 3 min platform lag — keep the take long or cut after it lands) |

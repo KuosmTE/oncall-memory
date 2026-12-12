@@ -23,7 +23,7 @@ Rules I used, worth keeping if you rewrite any line:
 
 > This is On-Call Memory. Same ticket, one click, and there are the names.
 >
-> Three people. Next to each one, the receipts: which ticket, what they did on it, and when.
+> Three people. Next to each one, the receipts: which ticket, what they did on it, and how sure the app is that it is the same problem.
 
 ## 0:40: the receipt
 

@@ -79,6 +79,19 @@ CORPUS = [
      "Release pipeline waiting on manual approval for hours",
      "Deployment gate stuck in the queue, nothing reached production; no customer impact."),
 
+    # Same failure mode as deploy-para-3 (a build broke checkout, a rollback fixed it), deliberately
+    # worded further away: no "rollback", no "checkout was broken". These are the cards that should
+    # come back with a LOWER confidence than the near-verbatim match — the spread is the point.
+    ("deploy-far-1", "bad-deploy", "paraphrase",
+     "Some customers can't finish paying since this morning",
+     "Roughly one in three payment attempts errors out; the reports started right after the morning rebuild."),
+    ("deploy-far-2", "bad-deploy", "paraphrase",
+     "Support queue filling up with failed orders since the release",
+     "Orders reach the payment step and then never complete; nobody can say what changed, only when."),
+    ("deploy-far-3", "bad-deploy", "paraphrase",
+     "Payment page hangs for a slice of users after yesterday's hotfix",
+     "Cards are accepted but the confirmation never renders; it began with the hotfix rollout."),
+
     # --- disk full ---------------------------------------------------------------
     ("disk-same-1", "disk-full", "similar",
      "Disk full on prod-db-2",

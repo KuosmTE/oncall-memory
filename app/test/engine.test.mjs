@@ -143,8 +143,8 @@ test("receipts print their label, newest first", () => {
     },
   ]);
   assert.equal(p.evidence[0].issueKey, "OPS-9");
-  assert.equal(receiptText(p.evidence[0]), "wrote up — OPS-9");
-  assert.equal(receiptsText(p), "wrote up — OPS-9 · resolved — OPS-1 · diagnosed — OPS-5");
+  assert.equal(receiptText(p.evidence[0]), "wrote up: OPS-9");
+  assert.equal(receiptsText(p), "wrote up: OPS-9 · resolved: OPS-1 · diagnosed: OPS-5");
   assert.equal(KIND_LABEL.wrote, "wrote up", "the panel and the radar comment share one label table");
 });
 
@@ -190,14 +190,29 @@ test("judge prompt carries the query and every candidate, and demands JSON", () 
 
 test("a fenced or chatty judgement is still parsed; garbage yields null", () => {
   const clean = parseJudgement('{"verdicts":[{"key":"A-1","same":true,"why":"same pool"}]}');
-  assert.deepEqual(clean, [{ key: "A-1", same: true, why: "same pool" }]);
+  assert.deepEqual(clean, [{ key: "A-1", same: true, why: "same pool", conf: null }]);
 
   const chatty = parseJudgement('Sure! ```json\n{"verdicts":[{"key":"B-2","same":false,"why":"different component"}]}\n``` done');
-  assert.deepEqual(chatty, [{ key: "B-2", same: false, why: "different component" }]);
+  assert.deepEqual(chatty, [{ key: "B-2", same: false, why: "different component", conf: null }]);
 
   assert.equal(parseJudgement("no json here"), null);
   assert.equal(parseJudgement(""), null);
   assert.equal(parseJudgement('{"verdicts": "nope"}'), null);
+});
+
+test("the judge's own confidence is carried, clamped, and printed with the receipt", () => {
+  const [v] = parseJudgement('{"verdicts":[{"key":"A-1","same":true,"conf":92,"why":"same"}]}');
+  assert.equal(v.conf, 92);
+  // Out-of-range and nonsense are clamped, not trusted.
+  assert.equal(parseJudgement('{"verdicts":[{"key":"A-1","same":true,"conf":140}]}')[0].conf, 100);
+  assert.equal(parseJudgement('{"verdicts":[{"key":"A-1","same":true,"conf":-5}]}')[0].conf, 0);
+  assert.equal(parseJudgement('{"verdicts":[{"key":"A-1","same":true,"conf":"wat"}]}')[0].conf, null);
+
+  const [kept] = applyJudgement([{ key: "A-1" }], parseJudgement('{"verdicts":[{"key":"A-1","same":true,"conf":92}]}'));
+  assert.equal(kept.conf, 92);
+  assert.equal(receiptText({ kind: "resolved", issueKey: "OPS-1", conf: 92 }), "resolved: OPS-1 (92%)");
+  // No confidence => no invented percentage.
+  assert.equal(receiptText({ kind: "resolved", issueKey: "OPS-1" }), "resolved: OPS-1");
 });
 
 test("judged-different items are dropped, unknown items keep their place", () => {
@@ -289,7 +304,7 @@ const ASK = {
 test("the draft is the message a human would actually send", () => {
   assert.equal(
     askDraft(ASK),
-    'Hi Cassi Owens — MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved on 2026-11-04: "Raised the pool max, timeouts stopped". Could you take a look?'
+    'Hi Cassi Owens: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved on 2026-11-04: "Raised the pool max, timeouts stopped". Could you take a look?'
   );
 });
 
@@ -297,15 +312,15 @@ test("a missing fix takes the colon that introduces it with it", () => {
   const text = askDraft({ ...ASK, fix: null });
   assert.equal(
     text,
-    'Hi Cassi Owens — MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved on 2026-11-04. Could you take a look?'
+    'Hi Cassi Owens: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved on 2026-11-04. Could you take a look?'
   );
-  assert.ok(!text.includes(":"), "no colon without a fix to introduce");
+  assert.ok(!text.includes(': "'), "no colon without a fix to introduce");
 });
 
 test("a missing date drops the date clause and keeps the fix", () => {
   assert.equal(
     askDraft({ ...ASK, receiptDate: null }),
-    'Hi Cassi Owens — MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved: "Raised the pool max, timeouts stopped". Could you take a look?'
+    'Hi Cassi Owens: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved: "Raised the pool max, timeouts stopped". Could you take a look?'
   );
 });
 
@@ -399,7 +414,7 @@ test("the ask is built from a whole card, so the panel and the radar cannot disa
   };
   assert.equal(
     cardAsk(card),
-    'Hi Teemu Kuosmanen — MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-70, which you closed on 2026-11-04: "Reverted 4.18.0". Could you take a look?'
+    'Hi Teemu Kuosmanen: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-70, which you closed on 2026-11-04: "Reverted 4.18.0". Could you take a look?'
   );
   assert.equal(cardAsk({ ...card, people: [] }), null, "no person, no ask");
   assert.equal(cardAsk({ ...card, subject: { key: null, summary: "" } }), null, "no subject key, no ask");

@@ -6097,8 +6097,9 @@ Please see https://iframe-resizer.com/upgrade for more details.
     const line = h("span", { class: "why" });
     evidence.forEach((e, i) => {
       line.append(h("span", { class: "kind" }, KIND_LABEL[e.kind] || e.kind));
-      line.append(document.createTextNode(" \u2014 "));
+      line.append(document.createTextNode(": "));
       line.append(issueLink(e.issueKey));
+      if (Number.isFinite(e.conf)) line.append(h("span", { class: "conf" }, ` (${e.conf}%)`));
       if (i < evidence.length - 1) line.append(document.createTextNode(" \xB7 "));
     });
     if (p.lastResolved) line.append(document.createTextNode(` \xB7 last resolved ${p.lastResolved}`));
@@ -6109,12 +6110,15 @@ Please see https://iframe-resizer.com/upgrade for more details.
       f.why || null,
       f.fix ? `fix: ${f.fix}` : null
     ].filter(Boolean).join(" \xB7 ");
+    const conf = Number.isFinite(f.conf) ? h("span", { class: "conf" }, ` (${f.conf}%)`) : null;
     return h(
       "div",
       { class: "row" },
       issueLink(f.key),
+      conf || "",
       " ",
       h("span", { class: "what" }, f.summary),
+      " ",
       h("span", { class: "why" }, detail || `${f.assignee || "no assignee recorded"}${f.resolvedAt ? ` \xB7 resolved ${f.resolvedAt}` : ""}`)
     );
   }

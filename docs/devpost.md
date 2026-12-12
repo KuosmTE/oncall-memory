@@ -40,14 +40,18 @@ issue key is never printed. When nothing matches, the panel says so and states w
 "No receipts: nothing resolved looks like this ticket."
 
 **How it decides.** Token ranking pulls the 25 most recent resolved issues in the project. A Forge
-LLM judge (`claude-haiku-4-5`) reads the top five and decides which ones are actually the same
-failure mode. When the model call or the parse fails, the token ranking stands and the card still
-renders, so the judge improves quality without becoming a dependency.
+LLM judge (`claude-haiku-4-5`, run at temperature 0 so the same ticket always gets the same card)
+reads the top five and decides which ones are actually the same failure mode, and how sure it is:
+the panel prints that number per ticket (`MOBL-74 (95%)`, `MOBL-191 (78%)`), so an exact match and
+a distant paraphrase are visibly different claims instead of one flat list. When the model call or
+the parse fails, the token ranking stands — with no percentage, because a number the app cannot
+defend is worse than no number — and the card still renders, so the judge improves quality without
+becoming a dependency.
 
 **What it measures.** Ten hand-written paraphrase pairs across four failure families, plus
 three unrelated controls, all created as real issues on a live site. The radar comment named the
 true match in the top three 10 times out of 10, and stayed silent on all three controls. That is
-the deployed path: trigger, judge, comment. The unit suite covers 39 cases with no network,
+the deployed path: trigger, judge, comment. The unit suite covers 48 cases with no network,
 including the panel's card path against canned Jira JSON.
 
 **What it does not do.** Teamwork Graph needs EAP and an Atlassian support allowlist, which puts it
@@ -63,7 +67,7 @@ are `read:jira-work` and `write:jira-work`. The only write in the code is the si
 **What leaves Jira.** The judge sends the new issue's text and the top five candidate summaries to
 Forge LLMs. Nothing else leaves the site, and the app stores nothing.
 
-**Limits.** The demo corpus is synthetic: 27 resolved incidents across redis pools, bad
+**Limits.** The demo corpus is synthetic: 30 resolved incidents across redis pools, bad
 deploys, disk full and expired auth tokens, seeded with a script that ships in the repo. The seeded
 issues were closed through the API, so the "wrote up" kind points at the same account on all of
 them; on a real project that field spreads across the team. The MCP surface needs one admin toggle

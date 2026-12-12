@@ -203,17 +203,19 @@ export async function buildCard({ issueKey, text } = {}, mode = "user") {
   const items = ranked.map((m, i) => ({ ...m, wroteBy: closers[i]?.actor || null, wroteAt: closers[i]?.date || null }));
 
   // One row per person, one receipt per (kind, issue). A kind we cannot prove is simply absent.
-  const add = (rows, person, kind, issueKey, date) => {
+  // `conf` rides along: it is the judge's confidence that the matched issue is the same problem,
+  // so the panel can print "resolved: MOBL-74 (90%)" without a second source of truth.
+  const add = (rows, person, kind, issueKey, date, conf) => {
     if (!person || !issueKey) return;
     const row = rows.get(person) || { person, evidence: [] };
-    row.evidence.push({ kind, issueKey, date: date || null });
+    row.evidence.push({ kind, issueKey, date: date || null, conf: Number.isFinite(conf) ? conf : null });
     rows.set(person, row);
   };
   const byPerson = new Map();
   for (const m of items) {
-    add(byPerson, m.resolvedBy, "resolved", m.key, m.resolvedAt);
-    add(byPerson, m.diagnosedBy, "diagnosed", m.key, m.diagnosedAt);
-    add(byPerson, m.wroteBy, "wrote", m.key, m.wroteAt);
+    add(byPerson, m.resolvedBy, "resolved", m.key, m.resolvedAt, m.conf);
+    add(byPerson, m.diagnosedBy, "diagnosed", m.key, m.diagnosedAt, m.conf);
+    add(byPerson, m.wroteBy, "wrote", m.key, m.wroteAt, m.conf);
   }
 
   const rows = [...byPerson.values()];
@@ -268,15 +270,18 @@ function adfInline(text) {
 /** ADF for the radar comment: the fixes, who owns / closed them, who to ask, the risk line,
  * and the message already drafted — so the comment is the next action, not a notification. */
 export function commentBody(card) {
-  const bullets = card.items.slice(0, 3).map((i) => ({
-    type: "listItem",
-    content: [{
-      type: "paragraph",
-      content: adfInline(
-        `${i.key} — ${i.summary}${i.why ? ` — ${i.why}` : ""}${i.resolvedBy ? ` — assignee ${i.resolvedBy}` : ""}${i.wroteBy && i.wroteBy !== i.resolvedBy ? ` — closed by ${i.wroteBy}` : ""}${i.lastFix ? `: ${i.lastFix}` : ""}`
-      ),
-    }],
-  }));
+  const bullets = card.items.slice(0, 3).map((i) => {
+    const pct = Number.isFinite(i.conf) ? ` (${i.conf}%)` : "";
+    return {
+      type: "listItem",
+      content: [{
+        type: "paragraph",
+        content: adfInline(
+          `${i.key}${pct} — ${i.summary}${i.why ? ` — ${i.why}` : ""}${i.resolvedBy ? ` — assignee ${i.resolvedBy}` : ""}${i.wroteBy && i.wroteBy !== i.resolvedBy ? ` — closed by ${i.wroteBy}` : ""}${i.lastFix ? `: ${i.lastFix}` : ""}`
+        ),
+      }],
+    };
+  });
 
   const people = card.people.length
     ? [`Ask: ${card.people.map((p) => `${p.person} (${receiptsText(p)})`).join(" · ")}`]

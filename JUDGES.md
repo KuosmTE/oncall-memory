@@ -24,7 +24,8 @@ If your site is brand new and has no history, create a project with sample data 
 Create project → the "Mobile Dev" style sample): the app answers from *your* project's past, so a site
 with nothing resolved can only show the empty state.
 
-Expected: up to three people, each with `resolved` / `diagnosed` / `wrote up` receipts, an issue key
+Expected: up to three people, each with `resolved: PROJECT-123 (90%)` style receipts — the kind, the key,
+and the judge's own confidence that this is the same failure mode — an issue key
 and a date. When one person's evidence covers every matched issue, a
 `Single owner: … holds every receipt (n of n)` line appears, and a **Draft the ask** button sits under
 the top person.
@@ -68,7 +69,7 @@ read the receipts.
 - The radar comments once, on creation, and never edits, assigns or transitions anything.
 - If the LLM judge is unavailable, token ranking answers instead and the card still renders — a
   fallback, not a failure.
-- The public demo corpus is synthetic (27 seeded incidents); on your own project the answers are as
+- The public demo corpus is synthetic (30 seeded incidents); on your own project the answers are as
   good as your history, and every name carries a key you can click.
 
 ## Demo site (optional)

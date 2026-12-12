@@ -1,6 +1,6 @@
 {
   "project": "MOBL",
-  "generated": "2026-11-04T08:48:28+00:00",
+  "generated": "2026-12-12T09:17:14+00:00",
   "corpus": {
     "redis-same-1": {
       "key": "MOBL-58",
@@ -73,6 +73,24 @@
       "family": "bad-deploy",
       "kind": "near-miss",
       "summary": "Release pipeline waiting on manual approval for hours"
+    },
+    "deploy-far-1": {
+      "key": "MOBL-191",
+      "family": "bad-deploy",
+      "kind": "paraphrase",
+      "summary": "Some customers can't finish paying since this morning"
+    },
+    "deploy-far-2": {
+      "key": "MOBL-192",
+      "family": "bad-deploy",
+      "kind": "paraphrase",
+      "summary": "Support queue filling up with failed orders since the release"
+    },
+    "deploy-far-3": {
+      "key": "MOBL-193",
+      "family": "bad-deploy",
+      "kind": "paraphrase",
+      "summary": "Payment page hangs for a slice of users after yesterday's hotfix"
     },
     "disk-same-1": {
       "key": "MOBL-76",

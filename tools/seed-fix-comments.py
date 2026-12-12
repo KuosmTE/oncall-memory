@@ -38,6 +38,9 @@ FIX_COMMENTS = {
     "redis-para-1": "Pool exhaustion again: bumped maxTotal to 250 and gave the cache its own instance, so cart requests stop queueing behind checkout.",
     "redis-para-2": "The connection ceiling was the pool size. Raised it and added a saturation dashboard, so the web tier shows the queue before it times out.",
     "deploy-same-1": "Reverted 4.18.0 to 4.17.2. The payment service config was missing the retry budget; redeployed at 15:05 and the 5xx rate fell back to 0.2%.",
+    "deploy-far-1": "Rolled the morning rebuild back to the previous tag; the payment retry budget was missing from its config, same as 4.18.0. Error rate back to baseline by lunch.",
+    "deploy-far-2": "Found it in the release notes: the payment step lost its retry budget in the rollout. Restored the config and re-ran the failed orders.",
+    "deploy-far-3": "The hotfix shipped without the payment retry budget. Reverted it and confirmed the confirmation page renders again.",
     "disk-same-1": "Cleared the archived WAL segments and cut log rotation to 7 days. Added a 90% disk alert on prod-db-2 so the root partition never fills again.",
     "auth-same-1": "Rotated the API token, moved expiry to 90 days, and added a warning job 7 days before expiry so the integration jobs stop getting 401s.",
 }

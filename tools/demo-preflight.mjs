@@ -32,7 +32,7 @@ const { default: api, route } = await import(path.join(here, "forge-shim", "api.
 const RADAR = "this looks like it has happened before";
 const DEMO = "MOBL-122";
 const EMPTY = "MOBL-127";
-const SEEDS = 27;
+const SEEDS = 30;
 
 const rows = [];
 const check = (name, ok, detail) => rows.push({ name, ok, detail });
@@ -59,7 +59,7 @@ check(
 check(
   `panel ${DEMO} draft`,
   !!draft &&
-    draft.startsWith(`Hi ${top?.person} — ${DEMO} (`) &&
+    draft.startsWith(`Hi ${top?.person}: ${DEMO} (`) &&
     (top?.evidence || []).some((e) => draft.includes(e.issueKey)) &&
     draft.endsWith("Could you take a look?"),
   draft || "(no draft — is there a top person with a receipt?)"

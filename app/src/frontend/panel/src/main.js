@@ -33,7 +33,7 @@ function section(title, rows) {
 }
 
 function peopleRow(p) {
-  // Receipts are labelled links: "wrote up — MOBL-61". The label is the whole point — a name
+  // Receipts are labelled links: "wrote up: MOBL-61 (90%)". The label is the whole point — a name
   // without the kind of evidence is a guess dressed as a receipt. Two lines: name, receipts.
   const evidence = p.evidence?.length
     ? p.evidence
@@ -41,8 +41,9 @@ function peopleRow(p) {
   const line = h("span", { class: "why" });
   evidence.forEach((e, i) => {
     line.append(h("span", { class: "kind" }, KIND_LABEL[e.kind] || e.kind));
-    line.append(document.createTextNode(" — "));
+    line.append(document.createTextNode(": "));
     line.append(issueLink(e.issueKey));
+    if (Number.isFinite(e.conf)) line.append(h("span", { class: "conf" }, ` (${e.conf}%)`));
     if (i < evidence.length - 1) line.append(document.createTextNode(" · "));
   });
   if (p.lastResolved) line.append(document.createTextNode(` · last resolved ${p.lastResolved}`));
@@ -55,12 +56,15 @@ function fixRow(f) {
     f.why || null,
     f.fix ? `fix: ${f.fix}` : null,
   ].filter(Boolean).join(" · ");
+  const conf = Number.isFinite(f.conf) ? h("span", { class: "conf" }, ` (${f.conf}%)`) : null;
   return h(
     "div",
     { class: "row" },
     issueLink(f.key),
+    conf || "",
     " ",
     h("span", { class: "what" }, f.summary),
+    " ",
     h("span", { class: "why" }, detail || `${f.assignee || "no assignee recorded"}${f.resolvedAt ? ` · resolved ${f.resolvedAt}` : ""}`)
   );
 }

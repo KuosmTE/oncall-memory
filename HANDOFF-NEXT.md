@@ -60,6 +60,6 @@ python3 tools/eval-recall.py                  # 10/10 · 0/3, DELETES every onca
 ## Facts worth not rediscovering
 
 - MOBL-122 = the demo question, MOBL-127 = the honest-empty control. **Neither carries the `oncall-eval` label** — an eval run would delete them.
-- 27 seeded incidents carry `oncall-seed`.
+- 30 seeded incidents carry `oncall-seed`.
 - `/opt/workspace/tmp/` holds throwaway probes: `eval-cleanup.py` (counts badge occurrences then deletes the batch), `radar-read.py <KEY>` (prints a radar comment as text), `eval-guard.py` (detaches/restores the demo issues' label).
 - The parked TWG branch lives in a worktree at `/opt/workspace/tmp/cg-twg` and still contains temporary `panel diag` / `twg raw` log lines.
