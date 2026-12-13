@@ -22,7 +22,7 @@ Total raw footage by submission time: ~5 minutes. Final cut: **2:40–2:55**.
 | 1:07 | The radar | New ticket created → comment arrives with the previous fix |
 | 1:45 | The agent | Rovo chat: "who should I ask about PROJ-123" → it calls our tool and cites keys |
 | 2:10 | Outside Atlassian | Terminal: same question from Claude Code / Cursor / any MCP client — **show the admin toggle first** (one cut, 3s), never say "zero config" |
-| 2:28 | **Card 2 — verified, not claimed** | `52/52 tests` · `10 of 10 top-3` · `0 of 3 false positives` — 8 s, same card style |
+| 2:28 | **Card 2 — verified, not claimed** | `53/53 tests` · `10 of 10 top-3` · `0 of 3 false positives` — 8 s, same card style |
 | 2:36 | The line | "Read-only except one comment. One admin toggle. Install link in the description." |
 
 ## Shot continuity
@@ -109,7 +109,7 @@ make the cut trivial and let one bad beat be redone without losing the rest.
 | 1:37 empty state | `raw-P6-empty.mp4` | Open MOBL-127 → **View app actions** → **On-Call Memory** | `No receipts: nothing resolved looks like this ticket.` plus the note saying what was searched |
 | 1:45 agent | `raw-P5-agent.mp4` ✅ | Already recorded | Agent name, question, cited MOBL-70/71/74 |
 | 2:10 outside | `raw-P6-mcp.mp4` | 3 s on the admin toggle, then the terminal: `claude mcp add --transport http oncall https://mcp.atlassian.com/forge/d0c1b623-3512-4219-8760-0b15e2bd80b2` → connect → ask "Who should I ask about MOBL-122?" (`who-knows` takes an issue key, not a description — see SKILL.md) | The same answer from outside Atlassian, with the tool call visible |
-| 2:28 card 2 | — | Not recorded. Built in the edit: three numbers, 8 s, same card | `52/52 tests` · `10 of 10 top-3` · `0 of 3 false positives` |
+| 2:28 card 2 | — | Not recorded. Built in the edit: three numbers, 8 s, same card | `53/53 tests` · `10 of 10 top-3` · `0 of 3 false positives` |
 | 2:36 line | — | Text card or VO only | "Read-only except one comment. One admin toggle. Install link in the description." |
 
 ### Panel state before a take
@@ -135,6 +135,16 @@ What each control actually does, verified:
   set `pinnedToProject`. Never touch them on camera: they change the issue for everyone.
 
 After each take, leave the state the way the demo should look for a judge who opens the issue later.
+
+### Deploy gate
+
+Commit `c8f36ae` widens the search window from 8 tokens to 12. **It ships only after every beat
+is recorded**, because it changes which tickets reach the judge and the filmed panels must keep
+matching the live app. The 0:22 panel shows four receipts; at window 12 the judge sees three.
+
+The empty-state beat is the sharp end of that: at the deployed window 8, MOBL-127 has a pool of
+**0**, so the note reads clean. After the deploy its pool becomes 1 (MOBL-193 at 6.5%, which the
+judge will reject), so the note says *1* instead of *0*. Film it before the deploy.
 
 ### Rules that keep it honest on camera
 
@@ -185,7 +195,7 @@ read:jira-work and write:jira-work; the only write in the code is that single co
 
 Measured on the deployed path (trigger → judge → comment): ten hand-written paraphrase
 pairs, the true match in the top three 10/10; three unrelated controls, 0/3 false positives.
-52 tests pass locally.
+53 tests pass locally.
 
 Code: https://github.com/KuosmTE/oncall-memory
 Demo site, access on request: https://one-atlas-boys.atlassian.net — project MOBL
