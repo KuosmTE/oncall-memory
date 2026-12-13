@@ -102,7 +102,7 @@ make the cut trivial and let one bad beat be redone without losing the rest.
 |---|---|---|---|
 | 0:00 pain | `raw-P6-pain.mp4` | Jira search, JQL `project = MOBL AND status = Done ORDER BY created DESC` | 30 resolved tickets, 7 people, four near-identical families (disk full, expired token, checkout, bad deploy) and no name to ask |
 | 0:14 card 1 | — | Not recorded. Built in the edit: title + one line, 8 s, dark | *A Forge app that reads the Jira history you already have.* |
-| 0:22 panel | `raw-P6-panel.mp4` | On MOBL-122, **collapse the panel first** (its ••• → **Collapse**) so the blue **View app actions** chip has something to do — clicking that menu's *On-Call Memory* entry while the panel is already open does **nothing**. Then: **View app actions** → **On-Call Memory** → panel opens | Three names, each with `resolved: KEY (NN%)` receipts — the judge's own confidence per matched ticket — then the `Single owner: …` line. The opening click must be visible: the VO says "one click" |
+| 0:22 panel | `raw-P6-panel.mp4` | Pre-set the state from the shell: `python3 tools/panel-state.py MOBL-122 absent`. Then on camera: MOBL-122 loads with **no panel at all** → blue **View app actions** → **On-Call Memory** → panel appears. That chip **adds** the panel; it does not expand a collapsed one | Three names, each with `resolved: KEY (NN%)` receipts — the judge's own confidence per matched ticket — then the `Single owner: …` line. The click must be visible: the VO says "one click" |
 | 0:42 receipt | `raw-P6-receipt.mp4` | Click **MOBL-74** on the top person (the 95% match — it carries the fix comment) | The issue that proves it: its summary, assignee, and the fix comment |
 | 0:57 ask (after P6a) | `raw-P6-ask.mp4` | Back on MOBL-122, click **Draft the ask** under the top person | The message with the person, the query key, the receipt key and the fix, ready to send |
 | 1:07 radar | `raw-P6-radar.mp4` | Create → project MOBL → summary "Checkout failing again after this morning's build" → Create, then open the new issue and wait | The radar comment arriving with the previous fix, who to ask, and **the drafted message as its last line** (≤ 3 min platform lag — keep the take long or cut after it lands) |
@@ -111,6 +111,30 @@ make the cut trivial and let one bad beat be redone without losing the rest.
 | 2:10 outside | `raw-P6-mcp.mp4` | 3 s on the admin toggle, then the terminal: `claude mcp add --transport http oncall https://mcp.atlassian.com/forge/d0c1b623-3512-4219-8760-0b15e2bd80b2` → connect → ask "Who should I ask about MOBL-122?" (`who-knows` takes an issue key, not a description — see SKILL.md) | The same answer from outside Atlassian, with the tool call visible |
 | 2:28 card 2 | — | Not recorded. Built in the edit: three numbers, 8 s, same card | `52/52 tests` · `10 of 10 top-3` · `0 of 3 false positives` |
 | 2:36 line | — | Text card or VO only | "Read-only except one comment. One admin toggle. Install link in the description." |
+
+### Panel state before a take
+
+The panel's presence and its collapsed flag are an **issue property**, not a user preference —
+whatever is written is what every viewer sees on that issue. So a take can start from a known
+frame instead of from whatever the last take left behind:
+
+```
+python3 tools/panel-state.py MOBL-122            # what is on the issue right now
+python3 tools/panel-state.py MOBL-122 absent     # no panel -- the chip has something to add
+python3 tools/panel-state.py MOBL-122 collapsed  # thin bar only
+python3 tools/panel-state.py MOBL-122 open       # expanded
+```
+
+What each control actually does, verified:
+
+- The blue **View app actions** chip lists app panels by their manifest `title`, so its entry reads
+  **On-Call Memory**. Choosing it **adds** the panel to that issue, expanded. Choosing it again
+  removes the panel. It is a membership toggle — it does **not** expand a collapsed panel.
+- Expanding a collapsed panel is the panel's own **••• → Expand**, or a click on the bar.
+- **Show for all work items** / **Hide from all work items** in that ••• menu are admin-only and
+  set `pinnedToProject`. Never touch them on camera: they change the issue for everyone.
+
+After each take, leave the state the way the demo should look for a judge who opens the issue later.
 
 ### Rules that keep it honest on camera
 
