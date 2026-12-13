@@ -17,8 +17,16 @@ export function tokens(text) {
  * SECURITY: the tokenizer charset ([a-z0-9._-]) is the sanitiser — it cannot emit a
  * quote, a backslash or a JQL operator, so nothing here can close the quoted phrase.
  * Do not widen the charset; tests/engine.test.mjs holds the hostile-title table.
+ *
+ * The window. Eight tokens was too few: a summary that opens with filler
+ * ("release rollout, looks like ...") spent the whole window before the description was
+ * read, so the query never contained the ticket's own subject. Twelve reaches the
+ * description's first real words without letting the OR clause run away.
+ * ponytail: a fixed window is still blunt — it spends slots on filler like "looks"/"seemed".
+ * Upgrade path = drop tokens that no resolved ticket in the project contains, which costs one
+ * extra count query and makes the window adaptive.
  */
-export function toJqlText(text, limit = 8) {
+export function toJqlText(text, limit = 12) {
   return tokens(text).slice(0, limit).join(" ");
 }
 

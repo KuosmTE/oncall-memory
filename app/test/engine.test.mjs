@@ -44,6 +44,19 @@ test("empty query is silent", () => {
   assert.deepEqual(rankCandidates("the and of", candidates), []);
 });
 
+// A real incident typed in a hurry leads with filler, and the 8-token window was spent
+// before the description was read: the ticket stopped searching for its own subject
+// ("checkout") and lost the strongest receipt. The window must reach past the intro.
+test("a filler-heavy summary still searches its own subject", () => {
+  const text =
+    "release rollout, looks like checkouts broken build seemed to broke the checkout path";
+  const words = toJqlText(text).split(" ");
+  assert.ok(
+    words.includes("checkout"),
+    `the query never reached "checkout": ${words.join(" ")}`
+  );
+});
+
 // --- trust boundary: the tokenizer charset is the only sanitiser -----------------
 // If someone "simplifies" toJqlText, these must fail before a deploy can ship it.
 test("hostile issue titles cannot escape the quoted JQL phrase", () => {
