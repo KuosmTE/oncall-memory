@@ -57,14 +57,14 @@ build and deploy it **before** the final link goes into the form, or after submi
 `node tools/demo-preflight.mjs` first → must be **6/6 PASS**.
 
 Then the **panel smoke test, four checks** (no script can check inside the Forge iframe, and this is
-what the 0:20–0:55 beats depend on):
+what the 0:22–0:57 beats depend on):
 
 1. Open MOBL-122 → **View app actions** → **On-Call Memory**. The panel appears above Activity with
    a `DEV` badge. This is a menu item, not a sidebar section — until it is clicked the app never runs.
 2. The card shows three people with labelled receipts, the `Single owner: …` line and the
    **Draft the ask** button.
 3. **Click a receipt key** (e.g. `MOBL-70`) → the issue opens in a new tab. If nothing happens, the
-   `router.open` fix regressed and the 0:40 beat cannot be filmed.
+   `router.open` fix regressed and the 0:42 beat cannot be filmed.
 4. Click **Draft the ask** → the message block appears under the top person.
 
 Then follow `DEMO.md` → *Film-day run sheet*: one file per beat into `~/Videos/oncall-raw/`. The only

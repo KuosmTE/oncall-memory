@@ -16,16 +16,18 @@ Total raw footage by submission time: ~5 minutes. Final cut: **2:40–2:55**.
 | Time | Shot | Must be visible |
 |---|---|---|
 | 0:00 | The pain | A Jira search over ONE realistic project (~40–60 issues, 6–8 people, ~18 months) returning many near-identical issues; no name, no answer |
-| 0:20 | The panel | Issue opened, panel loads "Ask these three" — a name, a claim, a date |
-| 0:40 | The receipt | Click one person → the exact issue that proves it |
-| 1:10 | The radar | New ticket created → comment arrives with the previous fix |
-| 1:50 | The agent | Rovo chat: "who should I ask about PROJ-123" → it calls our tool and cites keys |
-| 2:30 | Outside Atlassian | Terminal: same question from Claude Code/Hermes over MCP — **show the admin toggle first** (one cut, 3s), never say "zero config" |
-| 2:50 | The line | "Read-only except one comment. One admin toggle. Install link in the description." |
+| 0:14 | **Card 1 — what it is** | `On-Call Memory` over one line: "A Forge app that reads the Jira history you already have." 8 s, dark, type only |
+| 0:22 | The panel | Issue opened, panel loads "Ask these three" — a name, a claim, a date |
+| 0:42 | The receipt | Click one person → the exact issue that proves it |
+| 1:07 | The radar | New ticket created → comment arrives with the previous fix |
+| 1:45 | The agent | Rovo chat: "who should I ask about PROJ-123" → it calls our tool and cites keys |
+| 2:10 | Outside Atlassian | Terminal: same question from Claude Code / Cursor / any MCP client — **show the admin toggle first** (one cut, 3s), never say "zero config" |
+| 2:28 | **Card 2 — verified, not claimed** | `52/52 tests` · `10 of 10 top-3` · `0 of 3 false positives` — 8 s, same card style |
+| 2:36 | The line | "Read-only except one comment. One admin toggle. Install link in the description." |
 
 ## Shot continuity
 
-The 0:00 pain shot and the 0:40 panel shot must be **the same project**. Five seeded
+The 0:00 pain shot and the 0:22 panel shot must be **the same project**. Five seeded
 tickets in one shot and the same five in the next reads as staged. Seed once, film both
 from that one project.
 
@@ -35,7 +37,9 @@ from that one project.
 - **Public on YouTube.** Upload one throwaway 10s clip **unlisted** in week 4 — that
   proves the channel and the upload path work before deadline week.
 - **No third-party trademarks, no copyrighted music.** Silence or a generated bed only.
-- **Screen recording, 16:9, 1080p minimum.** No webcam, no slides.
+- **Screen recording, 16:9, 1080p minimum.** No webcam, no PPT-style slides. **Two type cards
+  only** — 0:14 and 2:28, 8 s each, same dark type as the end card. A card restates a claim the
+  footage already proved; it never lists features.
 - **Fix nothing while filming.** If it breaks on camera, that is the bug list for the
   next phase — film it again after the fix.
 
@@ -97,14 +101,16 @@ make the cut trivial and let one bad beat be redone without losing the rest.
 | Beat | File | Do exactly this | Must be on screen |
 |---|---|---|---|
 | 0:00 pain | `raw-P6-pain.mp4` | Jira search, JQL `project = MOBL AND status = Done ORDER BY created DESC` | 30 resolved tickets, 7 people, four near-identical families (disk full, expired token, checkout, bad deploy) and no name to ask |
-| 0:20 panel | `raw-P6-panel.mp4` | Open MOBL-122 → **View app actions** → **On-Call Memory** (the panel is a menu item in the new issue view, not a sidebar section) | Three names, each with `resolved: KEY (NN%)` receipts — the judge's own confidence per matched ticket — then the `Single owner: …` line |
-| 0:40 receipt | `raw-P6-receipt.mp4` | Click **MOBL-74** on the top person (the 95% match — it carries the fix comment) | The issue that proves it: its summary, assignee, and the fix comment |
-| 0:55 ask (after P6a) | `raw-P6-ask.mp4` | Back on MOBL-122, click **Draft the ask** under the top person | The message with the person, the query key, the receipt key and the fix, ready to send |
-| 1:10 radar | `raw-P6-radar.mp4` | Create → project MOBL → summary "Checkout failing again after this morning's build" → Create, then open the new issue and wait | The radar comment arriving with the previous fix, who to ask, and **the drafted message as its last line** (≤ 3 min platform lag — keep the take long or cut after it lands) |
-| 1:40 empty state | `raw-P6-empty.mp4` | Open MOBL-127 → **View app actions** → **On-Call Memory** | `No receipts: nothing resolved looks like this ticket.` plus the note saying what was searched |
-| 1:50 agent | `raw-P5-agent.mp4` ✅ | Already recorded | Agent name, question, cited MOBL-70/71/74 |
-| 2:30 outside | `raw-P6-mcp.mp4` | 3 s on the admin toggle, then the terminal: `claude mcp add --transport http oncall https://mcp.atlassian.com/forge/d0c1b623-3512-4219-8760-0b15e2bd80b2` → connect → ask "Who should I ask about MOBL-122?" (`who-knows` takes an issue key, not a description — see SKILL.md) | The same answer from outside Atlassian, with the tool call visible |
-| 2:50 line | — | Text card or VO only | "Read-only except one comment. One admin toggle. Install link in the description." |
+| 0:14 card 1 | — | Not recorded. Built in the edit: title + one line, 8 s, dark | *A Forge app that reads the Jira history you already have.* |
+| 0:22 panel | `raw-P6-panel.mp4` | Open MOBL-122 → **View app actions** → **On-Call Memory** (the panel is a menu item in the new issue view, not a sidebar section) | Three names, each with `resolved: KEY (NN%)` receipts — the judge's own confidence per matched ticket — then the `Single owner: …` line |
+| 0:42 receipt | `raw-P6-receipt.mp4` | Click **MOBL-74** on the top person (the 95% match — it carries the fix comment) | The issue that proves it: its summary, assignee, and the fix comment |
+| 0:57 ask (after P6a) | `raw-P6-ask.mp4` | Back on MOBL-122, click **Draft the ask** under the top person | The message with the person, the query key, the receipt key and the fix, ready to send |
+| 1:07 radar | `raw-P6-radar.mp4` | Create → project MOBL → summary "Checkout failing again after this morning's build" → Create, then open the new issue and wait | The radar comment arriving with the previous fix, who to ask, and **the drafted message as its last line** (≤ 3 min platform lag — keep the take long or cut after it lands) |
+| 1:37 empty state | `raw-P6-empty.mp4` | Open MOBL-127 → **View app actions** → **On-Call Memory** | `No receipts: nothing resolved looks like this ticket.` plus the note saying what was searched |
+| 1:45 agent | `raw-P5-agent.mp4` ✅ | Already recorded | Agent name, question, cited MOBL-70/71/74 |
+| 2:10 outside | `raw-P6-mcp.mp4` | 3 s on the admin toggle, then the terminal: `claude mcp add --transport http oncall https://mcp.atlassian.com/forge/d0c1b623-3512-4219-8760-0b15e2bd80b2` → connect → ask "Who should I ask about MOBL-122?" (`who-knows` takes an issue key, not a description — see SKILL.md) | The same answer from outside Atlassian, with the tool call visible |
+| 2:28 card 2 | — | Not recorded. Built in the edit: three numbers, 8 s, same card | `52/52 tests` · `10 of 10 top-3` · `0 of 3 false positives` |
+| 2:36 line | — | Text card or VO only | "Read-only except one comment. One admin toggle. Install link in the description." |
 
 ### Rules that keep it honest on camera
 
@@ -138,12 +144,12 @@ shown, and when nothing matches the panel says so and states what it searched.
 
 Chapters
 0:00 The pain — a wall of near-identical tickets and no name to ask
-0:20 The panel — three people, each with labelled receipts
-0:40 The receipt — the issue that proves it, fix comment included
-1:10 The radar — a new ticket arrives with the previous fix already cited
-1:50 The Rovo agent — the same answer inside Jira chat
-2:30 Outside Atlassian — the same tools over MCP, after one admin toggle
-2:50 What it writes — exactly one comment, on a newly created issue
+0:22 The panel — three people, each with labelled receipts
+0:42 The receipt — the issue that proves it, fix comment included
+1:07 The radar — a new ticket arrives with the previous fix already cited
+1:45 The Rovo agent — the same answer inside Jira chat
+2:10 Outside Atlassian — the same tools over MCP, after one admin toggle
+2:36 What it writes — exactly one comment, on a newly created issue
 
 Built with Forge: a Custom UI issue panel with a resolver, a product trigger that comments
 as the app, Forge LLMs (Claude Haiku) as a judge that falls back to token ranking when the
@@ -152,6 +158,7 @@ read:jira-work and write:jira-work; the only write in the code is that single co
 
 Measured on the deployed path (trigger → judge → comment): ten hand-written paraphrase
 pairs, the true match in the top three 10/10; three unrelated controls, 0/3 false positives.
+52 tests pass locally.
 
 Code: https://github.com/KuosmTE/oncall-memory
 Demo site, access on request: https://one-atlas-boys.atlassian.net — project MOBL
@@ -159,7 +166,11 @@ Demo site, access on request: https://one-atlas-boys.atlassian.net — project M
 Codegeist 2026 — Apps for Software Teams
 ```
 
+The two cards (0:14, 2:28) get no chapter: YouTube needs ≥ 10 s between chapter marks and each
+card runs 8 s, so a chapter there would make YouTube drop the whole list.
+
 ## Voice-over
 
 Recorded in P6, after the cut exists. English, calm, one sentence per beat, no
-adjectives you couldn't defend to a judge. Script lives in `~/Videos/oncall-raw/vo.md`.
+adjectives you couldn't defend to a judge. Script lives in `docs/vo-script.md`.
+The two cards are the only non-footage claims: 0:14 says what it is, 2:28 says what was measured.
