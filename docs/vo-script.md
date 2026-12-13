@@ -73,7 +73,7 @@ Rules I used, worth keeping if you rewrite any line:
 
 ## 2:28: card — verified, not claimed
 
-> Verified, not claimed. Fifty-two tests pass, ten out of ten true matches land in the top three, and three unrelated tickets produce zero false positives.
+> Verified, not claimed. Fifty-three tests pass, ten out of ten true matches land in the top three, and three unrelated tickets produce zero false positives.
 
 ## 2:36: the close
 
