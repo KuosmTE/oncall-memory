@@ -15,7 +15,7 @@ Total raw footage by submission time: ~5 minutes. Final cut: **2:40–2:55**.
 
 | Time | Shot | Must be visible |
 |---|---|---|
-| 0:00 | The pain | A Jira search over ONE realistic project (~40–60 issues, 6–8 people, ~18 months) returning many near-identical issues; no name, no answer |
+| 0:00 | The pain | A Jira search over ONE realistic project (~40–60 issues, 6–8 people, ~18 months) returning many near-identical issues; every one has an owner and none says who fixed it |
 | 0:14 | **Card 1 — what it is** | `On-Call Memory` over one line: "A Forge app that reads the Jira history you already have." 8 s, dark, type only |
 | 0:22 | The panel | Issue opened, panel loads "Ask these three" — a name, a claim, a date |
 | 0:42 | The receipt | Click one person → the exact issue that proves it |
@@ -100,7 +100,7 @@ make the cut trivial and let one bad beat be redone without losing the rest.
 
 | Beat | File | Do exactly this | Must be on screen |
 |---|---|---|---|
-| 0:00 pain | `raw-P6-pain.mp4` | Jira search, JQL `project = MOBL AND status = Done ORDER BY created DESC` | 30 resolved tickets, 7 people, four near-identical families (disk full, expired token, checkout, bad deploy) and no name to ask |
+| 0:00 pain | `raw-P6-pain.mp4` ✅ | **Recorded 2026-12-13.** `project = MOBL AND status = Done ORDER BY created DESC` → List view, 33 results. **The Assignee and Reporter columns are populated** — so the shot never says "no names"; the VO carries the real gap (an owner, not a solver) | 33 near-identical titles in four families (disk full, expired token, checkout, bad deploy), one slow scroll, no menu flicker |
 | 0:14 card 1 | — | Not recorded. Built in the edit: title + one line, 8 s, dark | *A Forge app that reads the Jira history you already have.* |
 | 0:22 panel | `raw-P6-panel-receipt.mp4` ✅ | **Recorded 2026-12-13** (one continuous take with 0:42 — see below). Use **0:00–0:23.6**: collapsed bar → panel **••• → Expand** → three names. `Hide from all work items` in that menu is admin-only, don't touch it | Three names, each with `resolved: KEY (NN%)` receipts — the judge's own confidence per matched ticket — then the `Single owner: …` line |
 | 0:42 receipt | `raw-P6-panel-receipt.mp4` ✅ | Same file, **0:23.6–0:41.2**: click **MOBL-74 (95%)** on the top person, land, and **do not scroll** — the panel on MOBL-74 is collapsed so title, Assignee and the fix comment share one frame | The issue that proves it: summary `Had to roll back this morning's build, checkout was broken`, `Assignee Cassi Owens`, and Teemu Kuosmanen's fix comment — all three together. Verified in the cut |

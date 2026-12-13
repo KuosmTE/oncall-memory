@@ -20,9 +20,11 @@ Rules I used, worth keeping if you rewrite any line:
 
 > When something breaks, the first thing I do is search Jira.
 >
-> And I get this. Forty tickets that all sound like mine. Not one name on any of them.
+> And I get this. Thirty-three tickets that all sound like mine.
 >
-> Who fixed this the last time?
+> Every one of them has an owner. Not one of them says who fixed it, or what they actually did.
+>
+> So who do I ask?
 
 ## 0:14: card — what it is
 
