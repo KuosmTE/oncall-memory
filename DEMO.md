@@ -105,7 +105,7 @@ make the cut trivial and let one bad beat be redone without losing the rest.
 | 0:22 panel | `raw-P6-panel.mp4` ✅ | **Recorded 2026-12-13.** Starts on the collapsed bar, opens via the panel's own **••• → Expand** (`Expand` is also the item in that menu — `Hide from all work items` is admin-only, don't touch it). To film it via the blue **View app actions** chip instead, run `python3 tools/panel-state.py MOBL-122 absent` first: the chip **adds** the panel, it never expands a collapsed one | Three names, each with `resolved: KEY (NN%)` receipts — the judge's own confidence per matched ticket — then the `Single owner: …` line. The opening click must be visible: the VO says "one click" |
 | 0:42 receipt | `raw-P6-receipt.mp4` | Click **MOBL-74** on the top person (the 95% match — it carries the fix comment) | The issue that proves it: its summary, assignee, and the fix comment |
 | 0:57 ask (after P6a) | `raw-P6-ask.mp4` | Back on MOBL-122, click **Draft the ask** under the top person | The message with the person, the query key, the receipt key and the fix, ready to send |
-| 1:07 radar | `raw-P6-radar.mp4` | Create → project MOBL → summary "Checkout failing again after this morning's build" → Create, then open the new issue and wait | The radar comment arriving with the previous fix, who to ask, and **the drafted message as its last line** (≤ 3 min platform lag — keep the take long or cut after it lands) |
+| 1:07 radar | `raw-P6-radar.mp4` ✅ | **Recorded 2026-12-13** as MOBL-211, created by hand: summary *"release rollout, looks like checkouts broken"*, description *"build seemed to broke the checkout path / Reverted it with rollback, investigate whats going on."*. Comment landed **10 s** after create — no waiting needed | The radar comment arriving with the previous fix, who to ask, and **the drafted message as its last line**. Verified on the live issue: 1 comment, author `On-Call Memory` |
 | 1:37 empty state | `raw-P6-empty.mp4` | Open MOBL-127 → **View app actions** → **On-Call Memory** | `No receipts: nothing resolved looks like this ticket.` plus the note saying what was searched |
 | 1:45 agent | `raw-P5-agent.mp4` ✅ | Already recorded | Agent name, question, cited MOBL-70/71/74 |
 | 2:10 outside | `raw-P6-mcp.mp4` | 3 s on the admin toggle, then the terminal: `claude mcp add --transport http oncall https://mcp.atlassian.com/forge/d0c1b623-3512-4219-8760-0b15e2bd80b2` → connect → ask "Who should I ask about MOBL-122?" (`who-knows` takes an issue key, not a description — see SKILL.md) | The same answer from outside Atlassian, with the tool call visible |
@@ -143,6 +143,9 @@ After each take, leave the state the way the demo should look for a judge who op
 - Do not fix, retry or edit anything mid-take. If a beat fails, stop the take, fix, start again —
   the footage is disposable, the honesty is not.
 - Never say "zero config". The MCP beat exists precisely to show the one admin toggle.
+- MOBL-211 (the radar take) is **not** a substitute for the 0:22 panel beat: its panel reads
+  `1 past fix · 2 people who did them · medium`. The VO promises three names, and MOBL-122 is the
+  ticket that delivers them — keep both takes.
 
 ## Upload copy
 
