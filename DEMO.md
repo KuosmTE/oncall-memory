@@ -144,7 +144,21 @@ matching the live app. The 0:22 panel shows four receipts; at window 12 the judg
 
 The empty-state beat is the sharp end of that: at the deployed window 8, MOBL-127 has a pool of
 **0**, so the note reads clean. After the deploy its pool becomes 1 (MOBL-193 at 6.5%, which the
-judge will reject), so the note says *1* instead of *0*. Film it before the deploy.
+judge rejects), so the note says *1* instead of *0*. Film it before the deploy.
+
+Also ship in that same deploy: **`app.rovo` metadata**. Forge requires it for any manifest that
+defines `rovo:mcp` or `rovo:skill` from **2027-01-05**, and a missing block blocks deployments.
+Ours is absent. Adding it may make Atlassian group the tools under a discovery tool
+(`discover_<tag>_…`), which would change the MCP surface the 2:10 take shows — so add it after
+filming, then re-check the tool list in the Inspector.
+
+```yaml
+app:
+  rovo:
+    tag: oncall                                                  # ≤ 8 chars
+    description: Names who solved this kind of Jira problem, with receipts   # ≤ 100 chars
+    keywords: [on-call, incident, who-to-ask]                     # combined ≤ 50 chars
+```
 
 ### Rules that keep it honest on camera
 
