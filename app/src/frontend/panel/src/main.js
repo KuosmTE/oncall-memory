@@ -5,6 +5,36 @@ import { CONF_NOTE, groupReceipts, humanDate, KIND_LABEL } from "../../../engine
 // Three receipts fit a panel row; the fourth issue is behind "+N more" rather than printed.
 const RECEIPT_LIMIT = 3;
 
+// E1: the confidence bands. 85 and above is a filled dot, 70-84 a ring, below 70 hollow. The
+// number is always printed beside the dot, so the band is a second channel, never the only one.
+const BAND_STRONG = 85;
+const BAND_MEDIUM = 70;
+
+function confBand(conf) {
+  if (!Number.isFinite(conf)) return null;
+  if (conf >= BAND_STRONG) return "strong";
+  if (conf >= BAND_MEDIUM) return "medium";
+  return "weak";
+}
+
+/** Dot + " (NN%)" — the two together, because colour and shape alone cannot carry the number. */
+function confMarks(conf) {
+  const band = confBand(conf);
+  if (!band) return [];
+  return [
+    h("span", { class: `dot ${band}`, "aria-hidden": "true" }),
+    h("span", { class: "conf" }, ` (${conf}%)`),
+  ];
+}
+
+/** Initials for the avatar circle: "Teemu Kuosmanen" → TK, one word → its first letter. */
+function initials(name) {
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "?";
+  const last = words.length > 1 ? words[words.length - 1] : "";
+  return (words[0][0] + (last ? last[0] : "")).toUpperCase();
+}
+
 const app = document.getElementById("app");
 
 function h(tag, props = {}, ...children) {
@@ -41,17 +71,20 @@ function section(title, rows) {
 }
 
 function receiptLine(r) {
-  // "MOBL-74 (95%)   diagnosed · wrote up" — one issue, every kind that proves it. The label
-  // still matters: a name without the kind of evidence is a guess dressed as a receipt.
+  // "MOBL-74 ●(95%)  [diagnosed] [wrote up]" — one issue, every kind that proves it, each kind
+  // its own chip. The label still matters: a name without the kind of evidence is a guess
+  // dressed as a receipt.
   const line = h("div", { class: "receipt" }, issueLink(r.issueKey));
-  if (Number.isFinite(r.conf)) line.append(h("span", { class: "conf" }, ` (${r.conf}%)`));
-  const kinds = r.kinds.map((k) => KIND_LABEL[k] || k).join(" · ");
+  if (Number.isFinite(r.conf)) line.append(...confMarks(r.conf));
   // A real space, not only a margin: the gap has to survive text selection and a screen reader.
-  if (kinds) line.append(document.createTextNode(" "), h("span", { class: "kind" }, kinds));
+  for (const k of r.kinds) {
+    const label = KIND_LABEL[k] || k;
+    if (label) line.append(document.createTextNode(" "), h("span", { class: "kind" }, label));
+  }
   return line;
 }
 
-function peopleRow(p) {
+function peopleRow(p, isTop = false) {
   // rankPeople keeps one receipt per (issue, kind), so printing its evidence straight put the
   // same ticket on the line twice (seven receipts for the top person) and buried the strongest
   // match mid-line. One row per issue, capped, with the rest behind "+N more".
@@ -64,7 +97,10 @@ function peopleRow(p) {
   const head = h(
     "div",
     { class: "person" },
+    h("span", { class: "avatar", "aria-hidden": "true" }, initials(p.person)),
     h("span", { class: "name" }, p.person),
+    // The name is printed beside the circle, so the initials say nothing a screen reader needs.
+    isTop ? h("span", { class: "starthere" }, "start here") : null,
     last ? h("span", { class: "when" }, ` · last resolved ${last}`) : null
   );
 
@@ -79,7 +115,7 @@ function peopleRow(p) {
     body.append(btn);
   }
 
-  return h("div", { class: "row" }, head, body);
+  return h("div", { class: isTop ? "row top" : "row" }, head, body);
 }
 
 function fixRow(f) {
@@ -94,12 +130,12 @@ function fixRow(f) {
   ]
     .filter(Boolean)
     .join(" · ");
-  const conf = Number.isFinite(f.conf) ? h("span", { class: "conf" }, ` (${f.conf}%)`) : null;
+  const conf = Number.isFinite(f.conf) ? confMarks(f.conf) : [];
 
   return h(
     "div",
     { class: "row" },
-    h("div", { class: "fixhead" }, issueLink(f.key), conf || "", " ", h("span", { class: "what" }, f.summary)),
+    h("div", { class: "fixhead" }, issueLink(f.key), ...conf, " ", h("span", { class: "what" }, f.summary)),
     f.fix ? h("div", { class: "fix" }, f.fix) : null,
     h("div", { class: "why" }, meta)
   );
@@ -138,15 +174,19 @@ function render(data) {
     return;
   }
 
-  // The claim, first: a judge should learn the rule before reading any row.
+  // The claim, first: a judge should learn the rule before reading any row. It is the panel's
+  // header strip — the counts on the left, the confidence on a chip at the right — because as
+  // plain body text it read like a stray caption.
+  const empty = data.verdict.startsWith("No receipts");
   app.append(
-    h("div", { class: `verdict ${data.verdict.startsWith("No receipts") ? "empty" : ""}` },
+    h("div", { class: `verdict${empty ? " empty" : ""}` },
       h("span", { class: "vtext" }, data.verdict),
-      data.confidence ? h("span", { class: "conf" }, ` · ${data.confidence}`) : null)
+      data.confidence ? h("span", { class: `confchip ${data.confidence}` }, data.confidence) : null)
   );
 
   if (data.people?.length) {
-    const rows = data.people.map(peopleRow);
+    // The first row is the person the whole feature exists to name; peopleRow marks it.
+    const rows = data.people.map((p, i) => peopleRow(p, i === 0));
     if (data.singleOwner) rows.push(h("p", { class: "owner" }, data.singleOwner));
     // One action bar under the whole list, labelled with the person it addresses. Inside the loop
     // it cut the names in half (name → button → name → name), and its revealed text pushed

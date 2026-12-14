@@ -6115,6 +6115,28 @@ Please see https://iframe-resizer.com/upgrade for more details.
 
   // src/frontend/panel/src/main.js
   var RECEIPT_LIMIT = 3;
+  var BAND_STRONG = 85;
+  var BAND_MEDIUM = 70;
+  function confBand(conf) {
+    if (!Number.isFinite(conf)) return null;
+    if (conf >= BAND_STRONG) return "strong";
+    if (conf >= BAND_MEDIUM) return "medium";
+    return "weak";
+  }
+  function confMarks(conf) {
+    const band = confBand(conf);
+    if (!band) return [];
+    return [
+      h("span", { class: `dot ${band}`, "aria-hidden": "true" }),
+      h("span", { class: "conf" }, ` (${conf}%)`)
+    ];
+  }
+  function initials(name) {
+    const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return "?";
+    const last = words.length > 1 ? words[words.length - 1] : "";
+    return (words[0][0] + (last ? last[0] : "")).toUpperCase();
+  }
   var app = document.getElementById("app");
   function h(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -6143,19 +6165,24 @@ Please see https://iframe-resizer.com/upgrade for more details.
   }
   function receiptLine(r) {
     const line = h("div", { class: "receipt" }, issueLink(r.issueKey));
-    if (Number.isFinite(r.conf)) line.append(h("span", { class: "conf" }, ` (${r.conf}%)`));
-    const kinds = r.kinds.map((k) => KIND_LABEL[k] || k).join(" \xB7 ");
-    if (kinds) line.append(document.createTextNode(" "), h("span", { class: "kind" }, kinds));
+    if (Number.isFinite(r.conf)) line.append(...confMarks(r.conf));
+    for (const k of r.kinds) {
+      const label = KIND_LABEL[k] || k;
+      if (label) line.append(document.createTextNode(" "), h("span", { class: "kind" }, label));
+    }
     return line;
   }
-  function peopleRow(p) {
+  function peopleRow(p, isTop = false) {
     const evidence = p.evidence?.length ? p.evidence : (p.receipts || []).map((k) => ({ kind: "resolved", issueKey: k }));
     const { receipts, rest, more } = groupReceipts(evidence, RECEIPT_LIMIT);
     const last = humanDate(p.lastResolved);
     const head = h(
       "div",
       { class: "person" },
+      h("span", { class: "avatar", "aria-hidden": "true" }, initials(p.person)),
       h("span", { class: "name" }, p.person),
+      // The name is printed beside the circle, so the initials say nothing a screen reader needs.
+      isTop ? h("span", { class: "starthere" }, "start here") : null,
       last ? h("span", { class: "when" }, ` \xB7 last resolved ${last}`) : null
     );
     const body = h("div", { class: "receipts" }, ...receipts.map(receiptLine));
@@ -6168,7 +6195,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
       });
       body.append(btn);
     }
-    return h("div", { class: "row" }, head, body);
+    return h("div", { class: isTop ? "row top" : "row" }, head, body);
   }
   function fixRow(f) {
     const resolved = humanDate(f.resolvedAt);
@@ -6177,11 +6204,11 @@ Please see https://iframe-resizer.com/upgrade for more details.
       resolved ? `resolved ${resolved}` : null,
       f.why || null
     ].filter(Boolean).join(" \xB7 ");
-    const conf = Number.isFinite(f.conf) ? h("span", { class: "conf" }, ` (${f.conf}%)`) : null;
+    const conf = Number.isFinite(f.conf) ? confMarks(f.conf) : [];
     return h(
       "div",
       { class: "row" },
-      h("div", { class: "fixhead" }, issueLink(f.key), conf || "", " ", h("span", { class: "what" }, f.summary)),
+      h("div", { class: "fixhead" }, issueLink(f.key), ...conf, " ", h("span", { class: "what" }, f.summary)),
       f.fix ? h("div", { class: "fix" }, f.fix) : null,
       h("div", { class: "why" }, meta)
     );
@@ -6212,16 +6239,17 @@ Please see https://iframe-resizer.com/upgrade for more details.
       app.append(h("div", { class: "msg err" }, data?.message || "On-Call Memory could not load."));
       return;
     }
+    const empty = data.verdict.startsWith("No receipts");
     app.append(
       h(
         "div",
-        { class: `verdict ${data.verdict.startsWith("No receipts") ? "empty" : ""}` },
+        { class: `verdict${empty ? " empty" : ""}` },
         h("span", { class: "vtext" }, data.verdict),
-        data.confidence ? h("span", { class: "conf" }, ` \xB7 ${data.confidence}`) : null
+        data.confidence ? h("span", { class: `confchip ${data.confidence}` }, data.confidence) : null
       )
     );
     if (data.people?.length) {
-      const rows = data.people.map(peopleRow);
+      const rows = data.people.map((p, i) => peopleRow(p, i === 0));
       if (data.singleOwner) rows.push(h("p", { class: "owner" }, data.singleOwner));
       if (data.draft) rows.push(draftBlock(data.draft, data.people[0].person));
       app.append(section("Ask these people", rows));
