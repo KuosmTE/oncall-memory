@@ -104,12 +104,13 @@
       .owner { margin: 6px 0 0; font-size: 12px; }
       .btn { margin: 4px 0 0; padding: 4px 10px; font: inherit; font-size: 12px; color: var(--accent); background: var(--panel-bg); border: 1px solid var(--accent); border-radius: 3px; cursor: pointer; }
       .btn:hover { background: var(--n100); }
-      /* The action bar sits under the people list. Its draft is revealed as a block anchored under
-         the button, taken out of the flow with a bounded height and its own scrollbar: opening it
-         moves nothing below it ("Happened before" keeps its position), and a long draft cannot run
-         the panel off the screen. Because it floats, the button toggles it closed again. */
-      .actionbar { position: relative; margin-top: 8px; }
-      .drafttext { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 8px; background: var(--panel-bg); border: 1px solid var(--n200); border-radius: 3px; box-shadow: 0 4px 10px rgba(9, 30, 66, 0.15); white-space: pre-wrap; font: inherit; font-size: 12px; user-select: text; max-height: 120px; overflow: auto; }
+      /* The action bar sits under the people list. Its draft is revealed as a block in the normal
+         flow, directly under the button, with a bounded height and its own scrollbar: opening it
+         pushes "Happened before" down by a few lines instead of covering it, and a long draft
+         still cannot run the panel off the screen. Because it is in flow, the same button closes
+         it again and the layout springs back. */
+      .actionbar { margin-top: 8px; }
+      .drafttext { margin: 6px 0 0; padding: 8px; background: var(--panel-bg); border: 1px solid var(--n200); border-radius: 3px; white-space: pre-wrap; font: inherit; font-size: 12px; user-select: text; max-height: 120px; overflow: auto; }
     </style>
   </head>
   <body>

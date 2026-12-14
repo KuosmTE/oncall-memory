@@ -144,8 +144,8 @@ function fixRow(f) {
 function draftBlock(text, person) {
   // The Custom UI iframe may refuse navigator.clipboard, so the block is revealed first and
   // the copy is a bonus. The fallback has to work on camera without any permission.
-  // The block floats over what comes next (so revealing it moves nothing), which is why the
-  // same button closes it again.
+  // The block sits in the flow under the button (so revealing it pushes what follows down a
+  // bounded amount rather than covering it), which is why the same button closes it again.
   const out = h("pre", { class: "drafttext", hidden: "hidden" }, text);
   const label = `Draft a message to ${person}`;
   const btn = h("button", { type: "button", class: "btn" }, label);
