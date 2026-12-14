@@ -6,6 +6,18 @@ app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
+  # Required from 5 January 2027 for any app that defines a rovo:skill or rovo:mcp module:
+  # app-level metadata so users and agents can tell this app's skills and tools apart from
+  # another app's. Limits per the Forge manifest reference: tag <= 8 chars, description
+  # <= 100 chars, keywords combined <= 50 chars. Skill names must be <= 55 chars, because
+  # the tag is prefixed as "<tag>-<skill-name>".
+  rovo:
+    tag: oncall
+    description: Names who solved this kind of Jira problem, with receipts
+    keywords:
+      - on-call
+      - incident
+      - who-to-ask
 
 modules:
   jira:issuePanel:
