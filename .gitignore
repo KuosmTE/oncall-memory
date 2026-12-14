@@ -5,3 +5,6 @@ node_modules/
 .forge/
 .env
 *.log
+
+# recorded demo takes: they live on disk and in the delivered video, not in git
+/video/
