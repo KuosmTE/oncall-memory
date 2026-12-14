@@ -8,3 +8,6 @@ node_modules/
 
 # recorded demo takes: they live on disk and in the delivered video, not in git
 /video/
+
+# Git worktrees — one per agent session, never committed.
+.worktrees/
