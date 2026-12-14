@@ -6067,9 +6067,54 @@ Please see https://iframe-resizer.com/upgrade for more details.
     "the a an and or of for to in on with is was were be been it this that from at as by not no you your we our when then there here".split(" ")
   );
   var KIND_LABEL = { resolved: "resolved", diagnosed: "diagnosed", wrote: "wrote up" };
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function humanDate(iso) {
+    if (typeof iso !== "string" && typeof iso !== "number") return null;
+    const raw = String(iso).trim();
+    if (!raw) return null;
+    let year;
+    let month;
+    let day;
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+    if (m) {
+      year = Number(m[1]);
+      month = Number(m[2]);
+      day = Number(m[3]);
+    } else {
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return null;
+      year = d.getUTCFullYear();
+      month = d.getUTCMonth() + 1;
+      day = d.getUTCDate();
+    }
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const probe = new Date(Date.UTC(year, month - 1, day));
+    if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day) {
+      return null;
+    }
+    const stamp = `${day} ${MONTHS[month - 1]}`;
+    return year === (/* @__PURE__ */ new Date()).getFullYear() ? stamp : `${stamp} ${year}`;
+  }
+  function groupReceipts(evidence, limit = 3) {
+    const byIssue = /* @__PURE__ */ new Map();
+    for (const e of evidence || []) {
+      if (!e?.issueKey) continue;
+      const row = byIssue.get(e.issueKey) || { issueKey: e.issueKey, conf: null, kinds: [], date: null };
+      if (Number.isFinite(e.conf) && (row.conf === null || e.conf > row.conf)) row.conf = e.conf;
+      if (KIND_LABEL[e.kind] && !row.kinds.includes(e.kind)) row.kinds.push(e.kind);
+      if (e.date && (!row.date || e.date > row.date)) row.date = e.date;
+      byIssue.set(e.issueKey, row);
+    }
+    const all = [...byIssue.values()].sort(
+      (a, b) => (b.conf ?? -1) - (a.conf ?? -1) || String(b.date || "").localeCompare(String(a.date || "")) || a.issueKey.localeCompare(b.issueKey)
+    );
+    const keep = Math.max(0, limit);
+    return { receipts: all.slice(0, keep), rest: all.slice(keep), more: Math.max(0, all.length - keep) };
+  }
   var CONF_NOTE = "Percentages are the judge's own confidence that two tickets share a failure mode and a component \u2014 an opinion, not a measured probability.";
 
   // src/frontend/panel/src/main.js
+  var RECEIPT_LIMIT = 3;
   var app = document.getElementById("app");
   function h(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -6079,7 +6124,10 @@ Please see https://iframe-resizer.com/upgrade for more details.
       else if (k === "href") node.href = v;
       else node.setAttribute(k, v);
     }
-    for (const c of children) node.append(c?.nodeType ? c : document.createTextNode(String(c)));
+    for (const c of children) {
+      if (c === null || c === void 0) continue;
+      node.append(c?.nodeType ? c : document.createTextNode(String(c)));
+    }
     return node;
   }
   var issueLink = (key) => {
@@ -6093,40 +6141,61 @@ Please see https://iframe-resizer.com/upgrade for more details.
   function section(title, rows) {
     return h("section", {}, h("h2", {}, title), ...rows);
   }
+  function receiptLine(r) {
+    const line = h("div", { class: "receipt" }, issueLink(r.issueKey));
+    if (Number.isFinite(r.conf)) line.append(h("span", { class: "conf" }, ` (${r.conf}%)`));
+    const kinds = r.kinds.map((k) => KIND_LABEL[k] || k).join(" \xB7 ");
+    if (kinds) line.append(document.createTextNode(" "), h("span", { class: "kind" }, kinds));
+    return line;
+  }
   function peopleRow(p) {
     const evidence = p.evidence?.length ? p.evidence : (p.receipts || []).map((k) => ({ kind: "resolved", issueKey: k }));
-    const line = h("span", { class: "why" });
-    evidence.forEach((e, i) => {
-      line.append(h("span", { class: "kind" }, KIND_LABEL[e.kind] || e.kind));
-      line.append(document.createTextNode(": "));
-      line.append(issueLink(e.issueKey));
-      if (Number.isFinite(e.conf)) line.append(h("span", { class: "conf" }, ` (${e.conf}%)`));
-      if (i < evidence.length - 1) line.append(document.createTextNode(" \xB7 "));
-    });
-    if (p.lastResolved) line.append(document.createTextNode(` \xB7 last resolved ${p.lastResolved}`));
-    return h("div", { class: "row" }, h("span", { class: "name" }, p.person), " ", line);
+    const { receipts, rest, more } = groupReceipts(evidence, RECEIPT_LIMIT);
+    const last = humanDate(p.lastResolved);
+    const head = h(
+      "div",
+      { class: "person" },
+      h("span", { class: "name" }, p.person),
+      last ? h("span", { class: "when" }, ` \xB7 last resolved ${last}`) : null
+    );
+    const body = h("div", { class: "receipts" }, ...receipts.map(receiptLine));
+    if (more) {
+      const hidden = rest.map(receiptLine);
+      const btn = h("button", { type: "button", class: "more" }, `+${more} more`);
+      btn.addEventListener("click", () => {
+        body.append(...hidden);
+        btn.remove();
+      });
+      body.append(btn);
+    }
+    return h("div", { class: "row" }, head, body);
   }
   function fixRow(f) {
-    const detail = [
-      f.why || null,
-      f.fix ? `fix: ${f.fix}` : null
+    const resolved = humanDate(f.resolvedAt);
+    const meta = [
+      f.assignee || "no assignee recorded",
+      resolved ? `resolved ${resolved}` : null,
+      f.why || null
     ].filter(Boolean).join(" \xB7 ");
     const conf = Number.isFinite(f.conf) ? h("span", { class: "conf" }, ` (${f.conf}%)`) : null;
     return h(
       "div",
       { class: "row" },
-      issueLink(f.key),
-      conf || "",
-      " ",
-      h("span", { class: "what" }, f.summary),
-      " ",
-      h("span", { class: "why" }, detail || `${f.assignee || "no assignee recorded"}${f.resolvedAt ? ` \xB7 resolved ${f.resolvedAt}` : ""}`)
+      h("div", { class: "fixhead" }, issueLink(f.key), conf || "", " ", h("span", { class: "what" }, f.summary)),
+      f.fix ? h("div", { class: "fix" }, f.fix) : null,
+      h("div", { class: "why" }, meta)
     );
   }
-  function draftBlock(text) {
+  function draftBlock(text, person) {
     const out = h("pre", { class: "drafttext", hidden: "hidden" }, text);
-    const btn = h("button", { type: "button", class: "btn" }, "Draft the ask");
+    const label = `Draft a message to ${person}`;
+    const btn = h("button", { type: "button", class: "btn" }, label);
     btn.addEventListener("click", async () => {
+      if (!out.hasAttribute("hidden")) {
+        out.setAttribute("hidden", "hidden");
+        btn.textContent = label;
+        return;
+      }
       out.removeAttribute("hidden");
       try {
         await navigator.clipboard.writeText(text);
@@ -6135,7 +6204,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
         btn.textContent = "Select the text below";
       }
     });
-    return h("div", { class: "draft" }, btn, out);
+    return h("div", { class: "actionbar" }, btn, out);
   }
   function render(data) {
     app.replaceChildren();
@@ -6152,12 +6221,9 @@ Please see https://iframe-resizer.com/upgrade for more details.
       )
     );
     if (data.people?.length) {
-      const rows = [];
-      data.people.forEach((p, i) => {
-        rows.push(peopleRow(p));
-        if (i === 0 && data.draft) rows.push(draftBlock(data.draft));
-      });
+      const rows = data.people.map(peopleRow);
       if (data.singleOwner) rows.push(h("p", { class: "owner" }, data.singleOwner));
+      if (data.draft) rows.push(draftBlock(data.draft, data.people[0].person));
       app.append(section("Ask these people", rows));
     }
     app.append(

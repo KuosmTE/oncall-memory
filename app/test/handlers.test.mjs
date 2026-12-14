@@ -41,6 +41,9 @@ test("buildCard returns a card with a note and one receipt per evidence kind", a
 
 test("the radar comment ends with the drafted ask", async () => {
   const { buildCard, commentBody } = await import("../src/handlers.js");
+  // The date is formatted by humanDate (engine.test.mjs pins that), so this assertion stays about
+  // the comment carrying the draft, not about which suffix the current year happens to produce.
+  const { humanDate } = await import("../src/engine.js");
   const card = await buildCard({ issueKey: "Q-1" });
   const body = commentBody(card);
   const paragraphs = body.content
@@ -48,7 +51,7 @@ test("the radar comment ends with the drafted ask", async () => {
     .map((n) => n.content.map((c) => c.text).join(""));
   assert.equal(
     paragraphs.at(-1),
-    'Hi Ada Lovelace: Q-1 ("Redis connection pool exhausted after deploy") looks like Q-2, which you resolved on 2026-10-01: "Raised the pool max, timeouts stopped". Could you take a look?'
+    `Hi Ada Lovelace: Q-1 ("Redis connection pool exhausted after deploy") looks like Q-2, which you resolved on ${humanDate("2026-10-01")}: "Raised the pool max, timeouts stopped". Could you take a look?`
   );
   assert.ok(!paragraphs.some((p) => p.startsWith("Single owner")), "one matched issue: no badge");
 });

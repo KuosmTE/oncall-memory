@@ -1,6 +1,9 @@
 // Custom UI panel. Plain DOM, no framework: the resolver already shaped the data.
 import { invoke, router } from "@forge/bridge";
-import { CONF_NOTE, KIND_LABEL } from "../../../engine.js";
+import { CONF_NOTE, groupReceipts, humanDate, KIND_LABEL } from "../../../engine.js";
+
+// Three receipts fit a panel row; the fourth issue is behind "+N more" rather than printed.
+const RECEIPT_LIMIT = 3;
 
 const app = document.getElementById("app");
 
@@ -12,7 +15,12 @@ function h(tag, props = {}, ...children) {
     else if (k === "href") node.href = v;
     else node.setAttribute(k, v);
   }
-  for (const c of children) node.append(c?.nodeType ? c : document.createTextNode(String(c)));
+  for (const c of children) {
+    // A conditional child (`x ? node : null`) used to print the word "null": h() stringifies
+    // anything that is not a node. Absent children are skipped instead.
+    if (c === null || c === undefined) continue;
+    node.append(c?.nodeType ? c : document.createTextNode(String(c)));
+  }
   return node;
 }
 
@@ -32,49 +40,85 @@ function section(title, rows) {
   return h("section", {}, h("h2", {}, title), ...rows);
 }
 
+function receiptLine(r) {
+  // "MOBL-74 (95%)   diagnosed · wrote up" — one issue, every kind that proves it. The label
+  // still matters: a name without the kind of evidence is a guess dressed as a receipt.
+  const line = h("div", { class: "receipt" }, issueLink(r.issueKey));
+  if (Number.isFinite(r.conf)) line.append(h("span", { class: "conf" }, ` (${r.conf}%)`));
+  const kinds = r.kinds.map((k) => KIND_LABEL[k] || k).join(" · ");
+  // A real space, not only a margin: the gap has to survive text selection and a screen reader.
+  if (kinds) line.append(document.createTextNode(" "), h("span", { class: "kind" }, kinds));
+  return line;
+}
+
 function peopleRow(p) {
-  // Receipts are labelled links: "wrote up: MOBL-61 (90%)". The label is the whole point — a name
-  // without the kind of evidence is a guess dressed as a receipt. Two lines: name, receipts.
+  // rankPeople keeps one receipt per (issue, kind), so printing its evidence straight put the
+  // same ticket on the line twice (seven receipts for the top person) and buried the strongest
+  // match mid-line. One row per issue, capped, with the rest behind "+N more".
   const evidence = p.evidence?.length
     ? p.evidence
     : (p.receipts || []).map((k) => ({ kind: "resolved", issueKey: k }));
-  const line = h("span", { class: "why" });
-  evidence.forEach((e, i) => {
-    line.append(h("span", { class: "kind" }, KIND_LABEL[e.kind] || e.kind));
-    line.append(document.createTextNode(": "));
-    line.append(issueLink(e.issueKey));
-    if (Number.isFinite(e.conf)) line.append(h("span", { class: "conf" }, ` (${e.conf}%)`));
-    if (i < evidence.length - 1) line.append(document.createTextNode(" · "));
-  });
-  if (p.lastResolved) line.append(document.createTextNode(` · last resolved ${p.lastResolved}`));
+  const { receipts, rest, more } = groupReceipts(evidence, RECEIPT_LIMIT);
 
-  return h("div", { class: "row" }, h("span", { class: "name" }, p.person), " ", line);
+  const last = humanDate(p.lastResolved);
+  const head = h(
+    "div",
+    { class: "person" },
+    h("span", { class: "name" }, p.person),
+    last ? h("span", { class: "when" }, ` · last resolved ${last}`) : null
+  );
+
+  const body = h("div", { class: "receipts" }, ...receipts.map(receiptLine));
+  if (more) {
+    const hidden = rest.map(receiptLine);
+    const btn = h("button", { type: "button", class: "more" }, `+${more} more`);
+    btn.addEventListener("click", () => {
+      body.append(...hidden);
+      btn.remove();
+    });
+    body.append(btn);
+  }
+
+  return h("div", { class: "row" }, head, body);
 }
 
 function fixRow(f) {
-  const detail = [
+  // The fix is the payoff of the whole feature, so it gets its own normal-weight line. It used to
+  // sit last inside `.why` — grey, 12px — which presented the reason the ticket matters as a
+  // footnote. The summary stays as the identifier; assignee and date drop to grey metadata.
+  const resolved = humanDate(f.resolvedAt);
+  const meta = [
+    f.assignee || "no assignee recorded",
+    resolved ? `resolved ${resolved}` : null,
     f.why || null,
-    f.fix ? `fix: ${f.fix}` : null,
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const conf = Number.isFinite(f.conf) ? h("span", { class: "conf" }, ` (${f.conf}%)`) : null;
+
   return h(
     "div",
     { class: "row" },
-    issueLink(f.key),
-    conf || "",
-    " ",
-    h("span", { class: "what" }, f.summary),
-    " ",
-    h("span", { class: "why" }, detail || `${f.assignee || "no assignee recorded"}${f.resolvedAt ? ` · resolved ${f.resolvedAt}` : ""}`)
+    h("div", { class: "fixhead" }, issueLink(f.key), conf || "", " ", h("span", { class: "what" }, f.summary)),
+    f.fix ? h("div", { class: "fix" }, f.fix) : null,
+    h("div", { class: "why" }, meta)
   );
 }
 
-function draftBlock(text) {
+function draftBlock(text, person) {
   // The Custom UI iframe may refuse navigator.clipboard, so the block is revealed first and
   // the copy is a bonus. The fallback has to work on camera without any permission.
+  // The block floats over what comes next (so revealing it moves nothing), which is why the
+  // same button closes it again.
   const out = h("pre", { class: "drafttext", hidden: "hidden" }, text);
-  const btn = h("button", { type: "button", class: "btn" }, "Draft the ask");
+  const label = `Draft a message to ${person}`;
+  const btn = h("button", { type: "button", class: "btn" }, label);
   btn.addEventListener("click", async () => {
+    if (!out.hasAttribute("hidden")) {
+      out.setAttribute("hidden", "hidden");
+      btn.textContent = label;
+      return;
+    }
     out.removeAttribute("hidden");
     try {
       await navigator.clipboard.writeText(text);
@@ -83,7 +127,7 @@ function draftBlock(text) {
       btn.textContent = "Select the text below";
     }
   });
-  return h("div", { class: "draft" }, btn, out);
+  return h("div", { class: "actionbar" }, btn, out);
 }
 
 function render(data) {
@@ -102,12 +146,12 @@ function render(data) {
   );
 
   if (data.people?.length) {
-    const rows = [];
-    data.people.forEach((p, i) => {
-      rows.push(peopleRow(p));
-      if (i === 0 && data.draft) rows.push(draftBlock(data.draft)); // under the top person
-    });
+    const rows = data.people.map(peopleRow);
     if (data.singleOwner) rows.push(h("p", { class: "owner" }, data.singleOwner));
+    // One action bar under the whole list, labelled with the person it addresses. Inside the loop
+    // it cut the names in half (name → button → name → name), and its revealed text pushed
+    // "Happened before" below the fold.
+    if (data.draft) rows.push(draftBlock(data.draft, data.people[0].person));
     app.append(section("Ask these people", rows));
   }
 

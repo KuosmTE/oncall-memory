@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyJudgement, askDraft, bestReceipt, busFactor, busFactorText, cardAsk, CONF_NOTE, confidence, contentText, jqlTextClause, judgeMessages, KIND_LABEL, parseJudgement, rankCandidates, rankPeople, receiptText, receiptsText, resultNote, toJqlText, tokens, verdict } from "../src/engine.js";
+import { applyJudgement, askDraft, bestReceipt, busFactor, busFactorText, cardAsk, CONF_NOTE, confidence, contentText, groupReceipts, humanDate, jqlTextClause, judgeMessages, KIND_LABEL, parseJudgement, rankCandidates, rankPeople, receiptText, receiptsText, resultNote, toJqlText, tokens, verdict } from "../src/engine.js";
 
 // Fixtures mirror the real failure: many issues mention "timeout", three are the same bug.
 const candidates = [
@@ -350,19 +350,23 @@ test("an item with no receipts is ignored, not counted as covered", () => {
 });
 
 // --- P6a D: draft the ask --------------------------------------------------------
+// The draft prints a humanised date, and humanDate drops the year when it is the current one —
+// so the fixture's date is built from the clock. A hard-coded year would make every assertion
+// below start failing the January it stopped being "this year".
+const YEAR = new Date().getFullYear();
 const ASK = {
   key: "MOBL-122",
   summary: "We rolled the release back, checkout was broken",
   person: "Cassi Owens",
   receiptKey: "MOBL-74",
-  receiptDate: "2026-11-04",
+  receiptDate: `${YEAR}-11-04`,
   fix: "Raised the pool max, timeouts stopped",
 };
 
 test("the draft is the message a human would actually send", () => {
   assert.equal(
     askDraft(ASK),
-    'Hi Cassi Owens: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved on 2026-11-04: "Raised the pool max, timeouts stopped". Could you take a look?'
+    'Hi Cassi Owens: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved on 4 Nov: "Raised the pool max, timeouts stopped". Could you take a look?'
   );
 });
 
@@ -370,7 +374,7 @@ test("a missing fix takes the colon that introduces it with it", () => {
   const text = askDraft({ ...ASK, fix: null });
   assert.equal(
     text,
-    'Hi Cassi Owens: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved on 2026-11-04. Could you take a look?'
+    'Hi Cassi Owens: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved on 4 Nov. Could you take a look?'
   );
   assert.ok(!text.includes(': "'), "no colon without a fix to introduce");
 });
@@ -380,6 +384,10 @@ test("a missing date drops the date clause and keeps the fix", () => {
     askDraft({ ...ASK, receiptDate: null }),
     'Hi Cassi Owens: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-74, which you resolved: "Raised the pool max, timeouts stopped". Could you take a look?'
   );
+  // An unparseable date is a missing date: the clause goes, never the word "null".
+  const garbage = askDraft({ ...ASK, receiptDate: "2026-13-45" });
+  assert.ok(garbage.includes("which you resolved: "), garbage);
+  assert.ok(!/ on |null|Invalid/.test(garbage), garbage);
 });
 
 test("a fix that already ends in a period does not double it", () => {
@@ -399,8 +407,8 @@ test("no person, no draft", () => {
 });
 
 test("the verb follows the receipt kind, so the label above cannot be contradicted", () => {
-  assert.match(askDraft({ ...ASK, receiptKind: "wrote" }), /which you closed on 2026-11-04/);
-  assert.match(askDraft({ ...ASK, receiptKind: "diagnosed" }), /which you diagnosed on 2026-11-04/);
+  assert.match(askDraft({ ...ASK, receiptKind: "wrote" }), /which you closed on 4 Nov/);
+  assert.match(askDraft({ ...ASK, receiptKind: "diagnosed" }), /which you diagnosed on 4 Nov/);
 });
 
 test("the cited receipt is a resolution if there is one, else a close, else a diagnosis", () => {
@@ -491,15 +499,81 @@ test("the note does not claim a project scope it never used", () => {
 test("the ask is built from a whole card, so the panel and the radar cannot disagree", () => {
   const card = {
     subject: { key: "MOBL-122", summary: "We rolled the release back, checkout was broken" },
-    items: [{ key: "MOBL-70", lastFix: "Reverted 4.18.0", resolvedAt: "2026-11-04T10:00:00.000+0000" }],
+    items: [{ key: "MOBL-70", lastFix: "Reverted 4.18.0", resolvedAt: `${YEAR}-11-04T10:00:00.000+0000` }],
     people: rankPeople([
-      { person: "Teemu Kuosmanen", evidence: [ev("wrote", "MOBL-70", "2026-11-04T10:05:00.000+0000")] },
+      { person: "Teemu Kuosmanen", evidence: [ev("wrote", "MOBL-70", `${YEAR}-11-04T10:05:00.000+0000`)] },
     ]),
   };
   assert.equal(
     cardAsk(card),
-    'Hi Teemu Kuosmanen: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-70, which you closed on 2026-11-04: "Reverted 4.18.0". Could you take a look?'
+    'Hi Teemu Kuosmanen: MOBL-122 ("We rolled the release back, checkout was broken") looks like MOBL-70, which you closed on 4 Nov: "Reverted 4.18.0". Could you take a look?'
   );
   assert.equal(cardAsk({ ...card, people: [] }), null, "no person, no ask");
   assert.equal(cardAsk({ ...card, subject: { key: null, summary: "" } }), null, "no subject key, no ask");
+});
+
+// --- P7a: the two panel defects that live in the data -------------------------------
+// D1: the panel printed `last resolved 2026-12-11T04:16:06.746-0500` in a column too narrow for
+// it, and the draft pasted the same string into a message a person sends to a colleague.
+test("an ISO timestamp reads as a date, the year only when it is not this one", () => {
+  assert.equal(humanDate(`${YEAR}-11-04T03:35:46.288-0500`), "4 Nov", "this year: no year printed");
+  assert.equal(humanDate("2001-03-12T08:00:00.000+0000"), "12 Mar 2001", "another year: year printed");
+  // The calendar date in the string is the one Jira showed whoever closed the ticket; converting
+  // to another timezone would move this one to the 12th.
+  assert.equal(humanDate(`${YEAR}-12-11T23:30:00.000-0500`), "11 Dec");
+});
+
+test("an absent or impossible date is null, so the caller drops its clause", () => {
+  for (const bad of [null, undefined, "", "   ", "not a date", "2026-13-45", "2026-02-30", {}]) {
+    assert.equal(humanDate(bad), null, `expected null for ${JSON.stringify(bad)}`);
+  }
+});
+
+// D2: rankPeople keeps one receipt per (issue, kind), so Teemu's row printed seven receipts on
+// one line with MOBL-74 twice and the 95 % buried mid-line.
+const TEEMU = [
+  { kind: "diagnosed", issueKey: "MOBL-74", date: `${YEAR}-12-12`, conf: 95 },
+  { kind: "diagnosed", issueKey: "MOBL-191", date: `${YEAR}-12-12`, conf: 78 },
+  { kind: "wrote", issueKey: "MOBL-191", date: `${YEAR}-12-12`, conf: 78 },
+  { kind: "diagnosed", issueKey: "MOBL-70", date: `${YEAR}-11-04`, conf: 72 },
+  { kind: "wrote", issueKey: "MOBL-74", date: `${YEAR}-11-04`, conf: 95 },
+  { kind: "wrote", issueKey: "MOBL-71", date: `${YEAR}-11-04`, conf: 85 },
+  { kind: "wrote", issueKey: "MOBL-70", date: `${YEAR}-11-04`, conf: 72 },
+];
+
+test("receipts are one row per issue, strongest match first, capped at three", () => {
+  const { receipts, rest, more } = groupReceipts(TEEMU);
+  assert.deepEqual(
+    receipts.map((r) => r.issueKey),
+    ["MOBL-74", "MOBL-71", "MOBL-191"],
+    "one row per issue, ordered by the confidence the panel prints"
+  );
+  assert.equal(new Set(receipts.map((r) => r.issueKey)).size, 3, "the same issue never prints twice");
+  assert.deepEqual(receipts[0].kinds, ["diagnosed", "wrote"], "the kinds fold into that issue's row");
+  assert.equal(receipts[0].conf, 95, "the issue keeps its strongest match");
+  assert.equal(more, 1, "the fourth issue is a '+1 more'");
+  assert.deepEqual(rest.map((r) => r.issueKey), ["MOBL-70"], "the rest is ready to reveal");
+});
+
+test("a receipt list with no confidences still groups, freshest issue first", () => {
+  const { receipts, more } = groupReceipts([
+    { kind: "wrote", issueKey: "A-2", date: `${YEAR}-10-01` },
+    { kind: "resolved", issueKey: "A-1", date: `${YEAR}-09-01` },
+    { kind: "diagnosed", issueKey: "A-2", date: `${YEAR}-10-02` },
+  ]);
+  assert.deepEqual(receipts.map((r) => r.issueKey), ["A-2", "A-1"]);
+  assert.deepEqual(receipts[0].kinds, ["wrote", "diagnosed"]);
+  assert.equal(receipts[0].date, `${YEAR}-10-02`, "the freshest receipt dates the row");
+  assert.equal(receipts[0].conf, null, "no confidence is invented");
+  assert.equal(more, 0);
+  assert.deepEqual(groupReceipts([]), { receipts: [], rest: [], more: 0 });
+  assert.deepEqual(groupReceipts(undefined).receipts, []);
+});
+
+test("a kind the panel cannot label is not folded into a row", () => {
+  const { receipts } = groupReceipts([
+    { kind: "rumoured", issueKey: "A-1" },
+    { kind: "wrote", issueKey: "A-1" },
+  ]);
+  assert.deepEqual(receipts[0].kinds, ["wrote"]);
 });
