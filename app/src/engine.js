@@ -96,6 +96,82 @@ export function receiptsText(person) {
   return (person?.evidence || []).map(receiptText).filter(Boolean).join(" · ");
 }
 
+// --- panel formatting -------------------------------------------------------------
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * An ISO timestamp as a person reads it: "4 Nov", with the year only when it is not this year
+ * ("12 Mar 2023"). Jira sends `2026-11-04T03:35:46.288-0500`; the panel is one column wide, so
+ * the raw string wrapped into fragments that read like a rendering bug, and the ask draft pasted
+ * it into a message a human sends to a colleague.
+ *
+ * The calendar date is taken from the string itself — what Jira showed whoever closed the ticket
+ * — not from a timezone conversion that can move it by a day. Anything absent, malformed or
+ * impossible (`2026-02-30`) is `null`, and every caller drops its clause rather than printing
+ * "null" or "Invalid Date".
+ */
+export function humanDate(iso) {
+  if (typeof iso !== "string" && typeof iso !== "number") return null;
+  const raw = String(iso).trim();
+  if (!raw) return null;
+
+  let year;
+  let month;
+  let day;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  if (m) {
+    year = Number(m[1]);
+    month = Number(m[2]);
+    day = Number(m[3]);
+  } else {
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return null;
+    year = d.getUTCFullYear();
+    month = d.getUTCMonth() + 1;
+    day = d.getUTCDate();
+  }
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  // Reject dates the calendar does not have (30 Feb, 31 Apr): a receipt with a wrong date is worse
+  // than a receipt with no date.
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day) {
+    return null;
+  }
+
+  const stamp = `${day} ${MONTHS[month - 1]}`;
+  return year === new Date().getFullYear() ? stamp : `${stamp} ${year}`;
+}
+
+/**
+ * A person's evidence read as one row per issue instead of one row per evidence kind.
+ * `rankPeople` keeps a receipt per (issue, kind) — right for counting owners, wrong for the
+ * panel: the same ticket printed twice on one line and the strongest match was buried mid-line.
+ * Group by issueKey, fold the kinds in, order by confidence (then recency, then key) and cap the
+ * list so a row stays readable. `more` is how many issues did not fit; `rest` holds them, so the
+ * panel can reveal them without a second grouping.
+ * Returns { receipts, rest, more }.
+ */
+export function groupReceipts(evidence, limit = 3) {
+  const byIssue = new Map();
+  for (const e of evidence || []) {
+    if (!e?.issueKey) continue;
+    const row = byIssue.get(e.issueKey) || { issueKey: e.issueKey, conf: null, kinds: [], date: null };
+    if (Number.isFinite(e.conf) && (row.conf === null || e.conf > row.conf)) row.conf = e.conf;
+    if (KIND_LABEL[e.kind] && !row.kinds.includes(e.kind)) row.kinds.push(e.kind);
+    if (e.date && (!row.date || e.date > row.date)) row.date = e.date;
+    byIssue.set(e.issueKey, row);
+  }
+
+  const all = [...byIssue.values()].sort(
+    (a, b) =>
+      (b.conf ?? -1) - (a.conf ?? -1) ||
+      String(b.date || "").localeCompare(String(a.date || "")) ||
+      a.issueKey.localeCompare(b.issueKey)
+  );
+  const keep = Math.max(0, limit);
+  return { receipts: all.slice(0, keep), rest: all.slice(keep), more: Math.max(0, all.length - keep) };
+}
+
 /** Newest receipt first; receipts without a date go last. Deterministic, so tests can pin it. */
 function byRecency(a, b) {
   return (
@@ -353,7 +429,9 @@ export function askDraft({ key, summary, person, receiptKey, receiptDate, fix, r
   if (!person || !key || !receiptKey) return null;
   const verb = DRAFT_VERB[receiptKind] || DRAFT_VERB.resolved;
   let clause = `${receiptKey}, which you ${verb}`;
-  if (receiptDate) clause += ` on ${receiptDate}`;
+  // The message is pasted into Jira by a person, so the date reads as a date: "on 4 Nov".
+  const when = humanDate(receiptDate);
+  if (when) clause += ` on ${when}`;
   // A fix that already ends in a period would render `.".` inside the quote — trim it.
   const quoted = fix ? String(fix).replace(/[.\s]+$/, "") : "";
   if (quoted) clause += `: "${quoted}"`;
