@@ -138,29 +138,40 @@ What each control actually does, verified:
 
 After each take, leave the state the way the demo should look for a judge who opens the issue later.
 
-### Deploy gate
+### Deployed 2026-12-15 — development 6.14.0
 
-Commit `c8f36ae` widens the search window from 8 tokens to 12. **It ships only after every beat
-is recorded**, because it changes which tickets reach the judge and the filmed panels must keep
-matching the live app. The 0:22 panel shows four receipts; at window 12 the judge sees three.
+The gate is open. **6.14.0** is live on the development environment, carrying:
 
-The empty-state beat is the sharp end of that: at the deployed window 8, MOBL-127 has a pool of
-**0**, so the note reads clean. After the deploy its pool becomes 1 (MOBL-193 at 6.5%, which the
-judge rejects), so the note says *1* instead of *0*. Film it before the deploy.
+- search window 8 → 12 (`c8f36ae`)
+- P7a panel defects — humanised dates, receipts grouped by issue and capped, the fix promoted, one ask action
+- P7b presentation — confidence dots, kind pills, the marked top person, the verdict header strip, initials
+- P7c — the draft reveal is back in normal flow, so it pushes "Happened before" down instead of covering it
 
-Also ship in that same deploy: **`app.rovo` metadata**. Forge requires it for any manifest that
-defines `rovo:mcp` or `rovo:skill` from **2027-01-05**, and a missing block blocks deployments.
-Ours is absent. Adding it may make Atlassian group the tools under a discovery tool
-(`discover_<tag>_…`), which would change the MCP surface the 2:10 take shows — so add it after
-filming, then re-check the tool list in the Inspector.
+Production stays on **2.11.0**.
 
-```yaml
-app:
-  rovo:
-    tag: oncall                                                  # ≤ 8 chars
-    description: Names who solved this kind of Jira problem, with receipts   # ≤ 100 chars
-    keywords: [on-call, incident, who-to-ask]                     # combined ≤ 50 chars
+**What the re-film shows that the current takes do not:**
+
+- MOBL-122 verdict is `5 past fixes · 3 people who did them` (filmed: 4), and the note reads
+  `Checked the 13 most recent resolved matches in this project.` (filmed: 12)
+- MOBL-127's empty state changes wording: its pool goes 0 → 1, so instead of "No resolved issue
+  in this project shares vocabulary with this ticket" it prints a "checked N" line
+- the ask draft's cited receipt still needs checking at real judge confidences before that beat
+  is filmed — the probe cannot produce confidences, and with null confidences the tie-break
+  picks MOBL-191 by recency rather than MOBL-74 at 95%
+
+### app.rovo — deferred, with a date
+
+Required from **2027-01-05** for any manifest defining `rovo:mcp` or `rovo:skill`. Held back
+because the pinned Forge CLI is **15.0.0** and its manifest schema rejects the key outright:
+
 ```
+app/manifest.yml 4:0  error  app should NOT have additional property 'rovo'
+```
+
+`npm run check` runs `forge lint`, so shipping it would have blocked this deploy. `app.rovo` sits
+in `manifest.yml` as a comment with the exact values (tag `oncall`, the description, the three
+keywords); lint emits a warning — 0 errors — that names the cutoff. Add it together with the CLI
+upgrade, before 2027-01-05.
 
 ### Rules that keep it honest on camera
 
