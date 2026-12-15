@@ -128,6 +128,13 @@ resources:
     path: src/frontend/panel
 
 permissions:
+  # Custom UI is served with `style-src 'self'` by default, which blocks the inline <style>
+  # block in index.html outright — the panel rendered as unstyled text inside Jira (initials
+  # jammed against the name, "themhigh", unwrapped draft) while the same file looked correct
+  # opened locally, where no CSP applies. Atlassian's documented remedy: declare it here.
+  content:
+    styles:
+      - "unsafe-inline"
   scopes:
     - read:jira-work
     # write: exactly one comment on a newly created issue (the radar). Nothing else writes.
