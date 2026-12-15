@@ -138,26 +138,41 @@ What each control actually does, verified:
 
 After each take, leave the state the way the demo should look for a judge who opens the issue later.
 
-### Deployed 2026-12-15 — development 6.14.0
+### Deployed 2026-12-15 — development 6.16.0
 
-The gate is open. **6.14.0** is live on the development environment, carrying:
+**6.16.0** is live on the development environment, carrying:
 
 - search window 8 → 12 (`c8f36ae`)
 - P7a panel defects — humanised dates, receipts grouped by issue and capped, the fix promoted, one ask action
 - P7b presentation — confidence dots, kind pills, the marked top person, the verdict header strip, initials
 - P7c — the draft reveal is back in normal flow, so it pushes "Happened before" down instead of covering it
+- **the CSP fix (`a66962d`)** — `permissions.content.styles: ["unsafe-inline"]`
+
+#### The CSP trap (why every earlier take shows an unstyled panel)
+
+Custom UI is served with `style-src 'self'`, which blocks the inline `<style>` block in
+`index.html`. Inside Jira the panel rendered as plain text — initials jammed against the name
+(`TKTeemu Kuosmanen`), the confidence chip running into the verdict (`themhigh`), no dots, no
+pills, the draft on one unwrapped line. Opened locally the same file styled correctly, because a
+`file://` page has no CSP — so the render screenshots (`docs/p7a`, `docs/p7b`) showed a design
+that Jira never displayed. Atlassian's documented remedy is the manifest permission above.
+**Every panel beat filmed before 6.16.0 shows the unstyled panel and must be re-taken.**
 
 Production stays on **2.11.0**.
 
-**What the re-film shows that the current takes do not:**
+**What the re-film shows (verified live on 6.16.0, 2026-12-15):**
 
-- MOBL-122 verdict is `5 past fixes · 3 people who did them` (filmed: 4), and the note reads
-  `Checked the 13 most recent resolved matches in this project.` (filmed: 12)
-- MOBL-127's empty state changes wording: its pool goes 0 → 1, so instead of "No resolved issue
+- MOBL-122 verdict: `3 past fixes · 3 people who did them` with the `HIGH` chip on the right
+  (the earlier guess of "5 past fixes" was a probe artefact — the judge settles on three)
+- Teemu Kuosmanen — circle `TK`, `START HERE` pill: MOBL-74 (95%, filled dot) → MOBL-70 (82%) →
+  MOBL-191 (78%), kinds `DIAGNOSED` / `WROTE UP`
+- Ryan Lee — `RL`: MOBL-70 (82%) · MOBL-191 (78%) · `RESOLVED`; Cassi Owens — `CO`: MOBL-74 (95%)
+- `Single owner: Teemu Kuosmanen holds every receipt (3 of 3).`
+- note: `Checked the 13 most recent resolved matches in this project.`
+- **the draft cites MOBL-74 (95%)** and quotes its fix comment — the tie-break question is
+  settled, no need to hedge that beat
+- MOBL-127's empty state wording changes: its pool goes 0 → 1, so instead of "No resolved issue
   in this project shares vocabulary with this ticket" it prints a "checked N" line
-- the ask draft's cited receipt still needs checking at real judge confidences before that beat
-  is filmed — the probe cannot produce confidences, and with null confidences the tie-break
-  picks MOBL-191 by recency rather than MOBL-74 at 95%
 
 ### app.rovo — deferred, with a date
 
