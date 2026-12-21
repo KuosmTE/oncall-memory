@@ -9,9 +9,9 @@ De-gripped on purpose: each family has 2 same-vocabulary issues and 3 paraphrase
 retrieval number measured on it can disappoint us. Nothing here is written to match the
 ranker; the wording is what a reporter would actually type.
 
-Auth (add to /opt/workspace/codegeist/.env):
-    JIRA_BASE=https://one-atlas-boys.atlassian.net
-    JIRA_EMAIL=teemu.kuosm@gmail.com
+Auth (put these in .env at the repo root):
+    JIRA_BASE=https://your-site.atlassian.net
+    JIRA_EMAIL=you@example.com
     JIRA_API_TOKEN=<a Jira-scoped token — the Forge token cannot call Jira REST>
 
 Usage:

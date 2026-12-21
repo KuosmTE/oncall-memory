@@ -8,8 +8,8 @@ On-Call Memory comment (platform lag up to 3 minutes), parses the issue keys out
 comment's ADF, and scores them against hand-labelled ground truth in tools/eval-pairs.json.
 
 Auth (same .env as the seeder):
-    JIRA_BASE=https://one-atlas-boys.atlassian.net
-    JIRA_EMAIL=teemu.kuosm@gmail.com
+    JIRA_BASE=https://your-site.atlassian.net
+    JIRA_EMAIL=you@example.com
     JIRA_API_TOKEN=<a Jira-scoped token>
 
 Usage:
@@ -100,7 +100,7 @@ class Jira:
         if not (self.base and email and token):
             sys.exit(
                 "fatal: missing JIRA_BASE / JIRA_EMAIL / JIRA_API_TOKEN "
-                "(set them in /opt/workspace/codegeist/.env — the eval cannot measure without them)"
+                "(set them in .env at the repo root — the eval cannot measure without them)"
             )
         self.auth = base64.b64encode(f"{email}:{token}".encode()).decode()
 
