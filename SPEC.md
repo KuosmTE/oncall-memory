@@ -90,7 +90,7 @@ Both are served by one internal call (`buildCard`) so the panel, the actions and
 
 ## 7. "Who knows" evidence — Jira-native, shipped (P4, v4.2.0)
 
-The fallback is the product. Teamwork Graph was cut (HANDOFF decision 4), so every name in the
+The fallback is the product. Teamwork Graph was cut, so every name in the
 panel is backed by one of three Jira-native kinds, all inside `read:jira-work`:
 
 | Kind | Label | Source | Cost |

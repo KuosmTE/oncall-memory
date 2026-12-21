@@ -39,7 +39,7 @@ name does not appear.
 - **10/10** labelled pairs put the true match in the top three, and **0/3** unrelated controls
   produced a match. Measured on the live radar path (trigger, judge, comment), not on fixtures.
   Harness in `tools/eval-recall.py`, results in `tools/eval-20261104*.json`.
-- **26** unit tests (`npm test`), no network: ranking, evidence kinds, the judge's prompt and
+- **58** unit tests (`npm test`), no network: ranking, evidence kinds, the judge's prompt and
   parse fallbacks, and the card path against canned Jira JSON.
 - Retrieval starts as token ranking over resolved issues in the project. A Forge LLM judge
   (`claude-haiku-4-5`) then decides which of the top five are really the same problem. When the
@@ -62,7 +62,7 @@ app/src/frontend/panel/         Custom UI (plain DOM + esbuild bundle)
 app/src/skills/oncall-memory/   SKILL.md the Rovo agent loads
 app/test/                       node:test, no deps; handlers.test.mjs runs buildCard on canned JSON
 tools/                          seeding, live eval harness, panel probe, forge shims
-SPEC.md · DEMO.md · HANDOFF.md  product spec · filming protocol · current state and decisions
+SPEC.md                         product spec, competitive landscape, and the decisions behind the rank order
 ```
 
 ## Run it
@@ -72,7 +72,7 @@ Requires Node 22 or 24 and a Jira Cloud site you administer.
 ```bash
 git clone <this repo> && cd oncall-memory/app
 npm install
-npm test                       # 26 tests, no network
+npm test                       # 58 tests, no network
 npm run check                  # tests + forge lint
 npm run forge:deploy           # builds the panel bundle, then deploys to development
 npx forge install --demo-site --product Jira -e development --non-interactive --confirm-scopes
@@ -97,7 +97,7 @@ trying to become a workflow tool.
 
 Caching is out. At demo volume it causes more failures than it prevents.
 
-There is no Marketplace listing. The app runs as a development deployment on the demo site.
+There is no Marketplace listing. The app is installed from its installation link.
 
-`SPEC.md` has the product reasoning and the competitive landscape. `HANDOFF.md` has the
-decisions, and the mistakes that cost real time.
+`SPEC.md` has the product reasoning, the competitive landscape, and the mistakes that cost
+real time.
