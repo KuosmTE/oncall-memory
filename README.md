@@ -2,6 +2,8 @@
 
 **Ask who fixed it before. Every name comes with the Jira issue that proves it.**
 
+Demo video (2:33): <https://youtu.be/x0sq5_aIQGs> · Codegeist entry: <https://devpost.com/software/on-call-memory>
+
 A Forge app for Jira Cloud, built for Codegeist 2026. Open an issue and the panel names up to
 three people who have solved that kind of problem, with the issue key, the date, and how we know.
 Create an issue and a comment arrives with the previous fix. Ask the Rovo agent the same question
