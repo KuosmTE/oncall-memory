@@ -79,7 +79,7 @@ Both are served by one internal call (`buildCard`) so the panel, the actions and
 
 ## 6. Data sources
 
-- **Jira search** (JQL `text ~ "..."`, project-scoped): candidate set, ≤50.
+- **Jira search** (JQL `text ~ "..."`, project-scoped): candidate set, ≤25.
 - **Teamwork Graph** (GraphQL + Cypher, read scopes): people ↔ work relationships for
   "who knows". Requires org-admin install — accepted, we are org admin on our own site.
 - **Forge LLMs** (`claude-haiku-4-5`): **live since v4.1.0** — it judges the top 5 token-ranked
@@ -136,7 +136,7 @@ No Confluence scope and no `read:graph:*` is declared.
 | TWG needs org admin to install | Accepted; fallback in §7 keeps the core alive |
 | JQL text search is dumb | LLM judge does the real matching; ship the 10-pair test |
 | Demo-site data too sparse for a story | Seed our own project with 5 resolved incidents in P2 |
-| LLM cost / latency | Haiku only, 30-min cache, one call per card |
+| LLM cost / latency | Haiku only, one call per card, no cache |
 
 ## 11. Out of scope until after submission
 

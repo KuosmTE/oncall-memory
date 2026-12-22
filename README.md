@@ -38,7 +38,7 @@ name does not appear.
 
 - **10/10** labelled pairs put the true match in the top three, and **0/3** unrelated controls
   produced a match. Measured on the live radar path (trigger, judge, comment), not on fixtures.
-  Harness in `tools/eval-recall.py`, results in `tools/eval-20261104*.json`.
+  Harness in `tools/eval-recall.py`, results in `tools/eval-20261212.json`.
 - **58** unit tests (`npm test`), no network: ranking, evidence kinds, the judge's prompt and
   parse fallbacks, and the card path against canned Jira JSON.
 - Retrieval starts as token ranking over resolved issues in the project. A Forge LLM judge
